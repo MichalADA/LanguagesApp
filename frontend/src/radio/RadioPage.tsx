@@ -76,10 +76,9 @@ export function RadioPage() {
   const visible = useMemo(() => filterStations(stations, query, filter), [stations, query, filter]);
   return <div className="page radio-page">
     <header className="page-head">
-      <span className="eyebrow">{t("gameCategories.radio.name")}</span>
       <h1>{t("radio.title")}</h1>
       <p className="lede">{t("radio.description")}</p>
-      <Link className="mono dim" to="/gry">{t("games.backToModes")}</Link>
+      <Link className="text-link" to="/gry">{t("games.backToModes")}</Link>
     </header>
 
     <section className="panel panel-pad radio-player stack" aria-label={t("radio.player")}>
@@ -106,7 +105,7 @@ export function RadioPage() {
         <input id="radio-search" className="login-input" type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("radio.search")} />
       </label>
       <div className="row radio-actions">
-        {(["all", "talk", "music"] as const).map(value => <button key={value} className={filter === value ? "btn" : "btn-ghost"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(`radio.${value}`)}</button>)}
+        {(["all", "talk", "music"] as const).map(value => <button key={value} className={filter === value ? "chip on" : "chip"} aria-pressed={filter === value} onClick={() => setFilter(value)}>{t(`radio.${value}`)}</button>)}
       </div>
     </section>
     {loading ? <p role="status">{t("radio.loading")}</p> : loadError ? <div className="panel panel-pad stack">

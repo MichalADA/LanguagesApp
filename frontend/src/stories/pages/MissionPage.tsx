@@ -252,11 +252,11 @@ export function MissionPage() {
           <div className="summary-actions">
             {next ? (
               <Link className="btn btn-lg" to={`/stories/${story.id}/${next.id}`} onClick={() => setPhase("briefing")}>
-                {t("stories.nextMission", { title: next.title.hr })} <Icon name="arrowRight" size={18} />
+                {t("stories.nextMission", { title: next.title.hr })}
               </Link>
             ) : (
               <Link className="btn btn-lg" to={cityHref}>
-                {t("stories.backToCity", { city: story.city.hr })} <Icon name="arrowRight" size={18} />
+                {t("stories.backToCity", { city: story.city.hr })}
               </Link>
             )}
             {next && (
@@ -302,7 +302,7 @@ export function MissionPage() {
         </p>
         <div className="summary-actions">
           <button type="button" className="btn btn-lg" onClick={start} autoFocus>
-            {t(status === "completed" ? "stories.replay" : "stories.start")} <Icon name="arrowRight" size={18} />
+            {t(status === "completed" ? "stories.replay" : "stories.start")}
           </button>
           <Link className="btn-ghost" to={cityHref}>
             {t("stories.backToCity", { city: story.city.hr })}

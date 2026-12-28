@@ -36,7 +36,6 @@ export function ReviewPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("review.eyebrow")}</span>
         <h1>{t("review.title")}</h1>
         <p className="lede">{t("review.subtitle")}</p>
       </header>
@@ -52,7 +51,7 @@ export function ReviewPage() {
             {f.label}
           </button>
         ))}
-        <Link to="/gry/bura" className="mono" style={{ fontSize: 13, marginLeft: "auto" }}>
+        <Link to="/gry/bura" className="mono" style={{ fontSize: 15, marginLeft: "auto" }}>
           {t("review.practice")}
         </Link>
       </div>
@@ -73,12 +72,12 @@ export function ReviewPage() {
                   </span>
                   <span style={{ color: "var(--accent-text)", fontWeight: 600 }}>{entry.targetText}</span>
                 </span>
-                <span className="dim" style={{ fontSize: 13 }}>
+                <span className="dim" style={{ fontSize: 15 }}>
                   {entry.exampleTarget}
                 </span>
               </div>
               <div className="row" style={{ gap: 12, flexShrink: 0 }}>
-                <span className="mono dim" style={{ fontSize: 12 }}>
+                <span className="mono dim" style={{ fontSize: 15 }}>
                   {stat.correctAnswers}/{stat.attempts} · {formatRelative(stat.lastSeen)}
                 </span>
                 <button

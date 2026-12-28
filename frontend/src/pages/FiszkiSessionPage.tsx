@@ -383,7 +383,7 @@ export function FiszkiSessionPage() {
 
       <section className={phase === "reviewing" ? "flashcard is-reviewing" : "flashcard"}>
         <span className="flashcard-dir">
-          {isTargetSide ? t("flashcards.card.plHr") : t("flashcards.card.hrPl")}
+          {t(isTargetSide ? "flashcards.card.sourceToTarget" : "flashcards.card.targetToSource", { source: course.sourceLanguage.toUpperCase(), target: course.targetLanguage.toUpperCase() })}
         </span>
         <div className="prompt" lang={isTargetSide ? "pl" : "hr"}>{promptText}</div>
 

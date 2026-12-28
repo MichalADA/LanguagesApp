@@ -13,7 +13,6 @@ export function PlayPage() {
     return (
       <div className="page">
         <header className="page-head">
-          <span className="eyebrow">{t("games.eyebrow")}</span>
           <h1>{game ? t(game.nameKey) : t("games.notFound")}</h1>
           <p className="lede">{t("games.notReady")}</p>
         </header>
@@ -33,10 +32,9 @@ export function PlayPage() {
       <header className="page-head">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <div className="stack" style={{ gap: 6 }}>
-            <span className="eyebrow">{t("games.eyebrow")}</span>
             <h1>{t(game.nameKey)}</h1>
           </div>
-          <Link to={backTo} className="mono dim" style={{ fontSize: 13 }}>
+          <Link to={backTo} className="text-link">
             {t("games.backToList")}
           </Link>
         </div>

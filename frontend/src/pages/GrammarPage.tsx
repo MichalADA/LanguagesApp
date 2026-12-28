@@ -102,7 +102,7 @@ function Sheet({ sheet }: { sheet: CheatSheet }) {
           </div>
         ) : null}
         {practice?.status === "active" && (
-          <Link to={`/gry/${practice.id}`} className="text-link">{t("grammar.practice", { game: t(practice.nameKey) })} →</Link>
+          <Link to={`/gry/${practice.id}`} className="text-link">{t("grammar.practice", { game: t(practice.nameKey) })}</Link>
         )}
       </div>
     </details>

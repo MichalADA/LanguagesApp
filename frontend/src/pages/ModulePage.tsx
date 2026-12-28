@@ -50,9 +50,6 @@ export function ModulePage() {
     <div className="page page-wide module-page">
       <header className="page-head">
         {back}
-        <span className="eyebrow">
-          {level} · {t("curriculum.moduleNumber", { n: module.order })}
-        </span>
         <h1>{module.title}</h1>
         <p className="lede">{module.description}</p>
       </header>
@@ -70,7 +67,7 @@ export function ModulePage() {
           </div>
           {moduleView.status === "locked" && <p className="meta">{t("curriculum.lockedHint")}</p>}
           <div className="surface module-lessons">
-            <LessonList lessons={moduleView.lessons} />
+            <LessonList lessons={moduleView.lessons} primary />
           </div>
           <nav className="module-pager">
             {prev ? (
@@ -82,7 +79,7 @@ export function ModulePage() {
             )}
             {next && (
               <Link className="text-link" to={coursePaths.module(level, next.module.order)}>
-                {next.module.title} <Icon name="arrowRight" size={14} />
+                {next.module.title}
               </Link>
             )}
           </nav>

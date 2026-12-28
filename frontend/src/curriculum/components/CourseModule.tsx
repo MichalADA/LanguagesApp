@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Icon } from "@/components/Icon";
 import { useT } from "@/i18n";
 import type { ModuleView } from "../progress";
-import { coursePaths, pad2, useFormatMinutes } from "./format";
+import { coursePaths, useFormatMinutes } from "./format";
 import { LessonList } from "./LessonList";
 
 /** Moduł jako sekcja akordeonu: nagłówek z postępem, po rozwinięciu lista lekcji. */
@@ -23,7 +23,7 @@ export function CourseModule({
   return (
     <li className={`course-module ${view.status}${open ? " open" : ""}`}>
       <button type="button" className="course-module-head" aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
-        <span className="course-module-number">{pad2(module.order)}</span>
+        <span className="course-module-number">{module.order}</span>
         <span className="course-module-title">
           <strong>{module.title}</strong>
           <span className="meta">
@@ -47,7 +47,7 @@ export function CourseModule({
         <div className="course-module-panel">
           <LessonList lessons={view.lessons} id={panelId} />
           <Link className="text-link course-module-link" to={coursePaths.module(module.levelId, module.order)}>
-            {t("curriculum.openModule")} <Icon name="arrowRight" size={14} />
+            {t("curriculum.openModule")}
           </Link>
         </div>
       )}

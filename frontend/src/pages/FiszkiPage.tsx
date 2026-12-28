@@ -18,8 +18,8 @@ const MODES: { id: FlashcardMode; labelKey: string; hintKey: string }[] = [
 ];
 
 const DIRECTIONS: { id: FlashcardDirection; labelKey: string }[] = [
-  { id: "SOURCE_TO_TARGET", labelKey: "flashcards.dir.plHr" },
-  { id: "TARGET_TO_SOURCE", labelKey: "flashcards.dir.hrPl" },
+  { id: "SOURCE_TO_TARGET", labelKey: "flashcards.dir.sourceToTarget" },
+  { id: "TARGET_TO_SOURCE", labelKey: "flashcards.dir.targetToSource" },
   { id: "MIXED", labelKey: "flashcards.dir.mixed" },
 ];
 
@@ -79,7 +79,6 @@ export function FiszkiPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("flashcards.eyebrow")}</span>
         <h1>{t("flashcards.title")}</h1>
         <p className="lede">
           {t("flashcards.subtitle", {
@@ -100,15 +99,6 @@ export function FiszkiPage() {
 
       {status === "authenticated" && (
         <>
-          <section className="stat-grid">
-            <StatCard value={newToday} label={t("flashcards.stat.newToday")} note={t("flashcards.stat.newTodayNote")} />
-            <StatCard value={reviewDisplay} label={t("flashcards.stat.review")} note={t("flashcards.stat.reviewNote")} />
-            <StatCard tone="gold" value={masteredDisplay} label={t("flashcards.stat.mastered")} note={t("flashcards.stat.masteredNote")} />
-            <StatCard value={learningDisplay} label={t("flashcards.stat.learning")} note={t("flashcards.stat.learningNote")} />
-            <StatCard value={untouched} label={t("flashcards.stat.remaining")} note={t("flashcards.stat.remainingNote", { total: deckSize || "…" })} />
-            <StatCard value={`${summary?.accuracy ?? 0}%`} label={t("flashcards.stat.accuracy")} note={t("flashcards.stat.accuracyNote", { n: summary?.attempts ?? 0 })} />
-          </section>
-
           {error && (
             <section className="panel panel-pad stack" style={{ gap: 10 }}>
               <p className="form-message error" role="alert">{error}</p>
@@ -147,7 +137,7 @@ export function FiszkiPage() {
                   className={prefs.direction === d.id ? "chip on" : "chip"}
                   onClick={() => persistPrefs({ ...prefs, direction: d.id })}
                 >
-                  {t(d.labelKey)}
+                  {t(d.labelKey, { source: course.sourceLanguage.toUpperCase(), target: course.targetLanguage.toUpperCase() })}
                 </button>
               ))}
             </div>
@@ -172,10 +162,19 @@ export function FiszkiPage() {
               <button type="button" className="btn" onClick={startSession} disabled={startDisabled}>
                 {t("flashcards.start")}
               </button>
-              <span className="mono dim" style={{ fontSize: 12 }}>
+              <span className="mono dim" style={{ fontSize: 15 }}>
                 {t("flashcards.hintKeyboard")}
               </span>
             </div>
+          </section>
+
+          <section className="stat-grid">
+            <StatCard value={newToday} label={t("flashcards.stat.newToday")} note={t("flashcards.stat.newTodayNote")} />
+            <StatCard value={reviewDisplay} label={t("flashcards.stat.review")} note={t("flashcards.stat.reviewNote")} />
+            <StatCard tone="gold" value={masteredDisplay} label={t("flashcards.stat.mastered")} note={t("flashcards.stat.masteredNote")} />
+            <StatCard value={learningDisplay} label={t("flashcards.stat.learning")} note={t("flashcards.stat.learningNote")} />
+            <StatCard value={untouched} label={t("flashcards.stat.remaining")} note={t("flashcards.stat.remainingNote", { total: deckSize || "…" })} />
+            <StatCard value={`${summary?.accuracy ?? 0}%`} label={t("flashcards.stat.accuracy")} note={t("flashcards.stat.accuracyNote", { n: summary?.attempts ?? 0 })} />
           </section>
         </>
       )}

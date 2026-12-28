@@ -33,7 +33,7 @@ export function ReviewSession() {
   return <Session key={course.id} />;
 }
 function Session() {
-  const { t, locale } = useI18n(),
+  const { t } = useI18n(),
     { apiRequest, status } = useAuth(),
     { course } = useCourse();
   const { entries, loading: vocabLoading, error: vocabError } = useVocabulary(),
@@ -247,9 +247,8 @@ function Session() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{course.name[locale]}</span>
         <h1>{t("reviews.title")}</h1>
-        <p>{t("reviews.description")}</p>
+        <p className="lede">{t("reviews.description")}</p>
       </header>
       {guestLessons > 0 && (
         <section className="panel panel-pad stack review-import">
@@ -310,20 +309,15 @@ function Session() {
         </section>
       )}
       {phase === "play" && task && (
-        <section className="panel panel-pad stack">
-          <p>{t("reviews.progress", { n: index + 1, total: queue.length })}</p>
-          <progress
-            value={index}
-            max={queue.length}
-            aria-label={t("reviews.progress", {
-              n: index,
-              total: queue.length,
-            })}
-          />
-          <span className="eyebrow">
-            {t(`reviews.types.${task.item.itemType}`)}
-          </span>
-          <h2>{task.prompt}</h2>
+        <section className="review-stage">
+          <div className="review-count">
+            <span>{t(`reviews.types.${task.item.itemType}`)}</span>
+            <span>{t("reviews.progress", { n: index + 1, total: queue.length })}</span>
+          </div>
+          <div className="bar" role="progressbar" aria-valuemin={0} aria-valuemax={queue.length} aria-valuenow={index} aria-label={t("reviews.progress", { n: index, total: queue.length })}>
+            <span style={{ width: `${(100 * index) / queue.length}%` }} />
+          </div>
+          <h2 className="review-prompt" lang={task.direction === "TARGET_TO_SOURCE" ? course.targetLanguage : undefined}>{task.prompt}</h2>
           {task.options ? (
             <div className="grid grid-2">
               {task.options.map((option) => (

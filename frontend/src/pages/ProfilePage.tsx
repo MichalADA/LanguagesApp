@@ -38,7 +38,6 @@ export function ProfilePage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("profile.eyebrow")}</span>
         <h1>{t("profile.title")}</h1>
       </header>
 
@@ -58,10 +57,10 @@ export function ProfilePage() {
             />
           </label>
           <div className="row" style={{ gap: 18 }}>
-            <span className="mono dim" style={{ fontSize: 12 }}>
+            <span className="mono dim" style={{ fontSize: 15 }}>
               {t("profile.status")}: {status === "authenticated" ? (user.email ?? "—") : t("user.guest")}
             </span>
-            <span className="mono dim" style={{ fontSize: 12 }}>
+            <span className="mono dim" style={{ fontSize: 15 }}>
               {t("profile.memberSince")}: {since}
             </span>
           </div>
@@ -71,7 +70,7 @@ export function ProfilePage() {
 
       <section className="stat-grid">
         <div className="panel stat">
-          <span className="stat-value">{course.flag}</span>
+          <span className="lang-stamp">{course.targetLanguage}</span>
           <span className="stat-label">{t("course.active")}</span>
           <span className="stat-note">{course.name[locale]}</span>
         </div>

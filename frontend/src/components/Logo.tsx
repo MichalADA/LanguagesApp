@@ -4,11 +4,7 @@ interface LogoProps {
   markOnly?: boolean;
 }
 
-/**
- * Monogram Lexodromia: litera L zbudowana z trasy — dwa punkty połączone
- * załamaną linią. Pełne burgundowe pole daje znakowi wagę; złoty punkt
- * końcowy to ten sam język, co „opanowane" w całej aplikacji.
- */
+/** Szyld w miniaturze: malowana ramka i szeryfowe L. */
 export function Logo({ size = 26, markOnly = false }: LogoProps) {
   return (
     <span className="logo" style={{ gap: Math.round(size * 0.38) }}>
@@ -20,16 +16,9 @@ export function Logo({ size = 26, markOnly = false }: LogoProps) {
         aria-hidden="true"
         style={{ flexShrink: 0 }}
       >
-        <rect width="32" height="32" rx="8.5" fill="var(--burgundy-primary)" />
-        <path
-          d="M11 8.5 V21 H22.5"
-          stroke="var(--text-primary)"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <circle cx="11" cy="8.5" r="2.7" fill="var(--text-primary)" />
-        <circle cx="22.5" cy="21" r="2.7" fill="var(--gold-accent)" />
+        <rect width="32" height="32" rx="5" fill="var(--burgundy-primary)" />
+        <rect x="3" y="3" width="26" height="26" rx="2.5" stroke="var(--paint)" strokeWidth="1.4" opacity="0.8" />
+        <path d="M9.5 8.5h8v2.6h-2v9.6h4.3v-3.2h2.9v6H9.5v-2.8h2v-9.6h-2z" fill="var(--paint)" />
       </svg>
       {!markOnly && (
         <span className="logo-word" style={{ fontSize: Math.round(size * 0.66) }}>

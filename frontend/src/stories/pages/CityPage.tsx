@@ -50,7 +50,7 @@ export function CityPage() {
           </div>
           <div>
             <dt>XP</dt>
-            <dd>★ {progress.xp}</dd>
+            <dd>{progress.xp}</dd>
           </div>
         </dl>
       </header>

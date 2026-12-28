@@ -246,7 +246,6 @@ export function SummaryView({
             {nextHref && (
               <Link className="btn btn-lg" to={nextHref}>
                 {t("curriculum.nextLesson")}
-                <Icon name="arrowRight" size={18} />
               </Link>
             )}
             {mistakes.length > 0 && (
@@ -258,7 +257,6 @@ export function SummaryView({
         ) : mistakes.length > 0 ? (
           <button type="button" className="btn btn-lg" onClick={onRetry}>
             {retryLabel}
-            <Icon name="arrowRight" size={18} />
           </button>
         ) : (
           <button type="button" className="btn btn-lg" onClick={onRestart}>

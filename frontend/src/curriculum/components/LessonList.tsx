@@ -13,7 +13,8 @@ export function LessonStatusMark({ status }: { status: LessonView["status"] }) {
   );
 }
 
-export function LessonRow({ row }: { row: LessonView }) {
+/** `primary`: bieżąca lekcja dostaje główny przycisk (strona modułu); w kursie główny przycisk jest na szyldzie. */
+export function LessonRow({ row, primary = false }: { row: LessonView; primary?: boolean }) {
   const t = useT();
   const { lesson, status } = row;
   const body = (
@@ -29,16 +30,14 @@ export function LessonRow({ row }: { row: LessonView }) {
       <span className="lesson-row-meta">{t("curriculum.minutes", { n: lesson.estimatedMinutes })}</span>
       <span className="lesson-row-action">
         {status === "current" ? (
-          <span className="btn btn-sm">
+          <span className={primary ? "btn btn-sm" : "lesson-row-link"}>
             {t("curriculum.continue")}
-            <Icon name="arrowRight" size={15} />
           </span>
         ) : status === "locked" ? (
           <span className="sr-only">{t("curriculum.lessonStatus.locked")}</span>
         ) : (
           <span className="lesson-row-link">
             {t(status === "completed" ? "curriculum.repeat" : "curriculum.start")}
-            <Icon name="arrowRight" size={14} />
           </span>
         )}
       </span>
@@ -61,11 +60,11 @@ export function LessonRow({ row }: { row: LessonView }) {
   );
 }
 
-export function LessonList({ lessons, id }: { lessons: LessonView[]; id?: string }) {
+export function LessonList({ lessons, id, primary }: { lessons: LessonView[]; id?: string; primary?: boolean }) {
   return (
     <ol className="lesson-list" id={id}>
       {lessons.map((row) => (
-        <LessonRow key={row.lesson.id} row={row} />
+        <LessonRow key={row.lesson.id} row={row} primary={primary} />
       ))}
     </ol>
   );

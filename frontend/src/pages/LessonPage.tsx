@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { useT } from "@/i18n";
 import { useCurriculum, type ReviewSyncState } from "@/curriculum/CurriculumProvider";
 import { CourseStates } from "@/curriculum/components/CourseStates";
-import { coursePaths, pad2 } from "@/curriculum/components/format";
+import { coursePaths } from "@/curriculum/components/format";
 import { LessonPlayer } from "@/curriculum/player/LessonPlayer";
 import { LessonProgress } from "@/curriculum/player/LessonProgress";
 import { nextLessonId } from "@/curriculum/progress";
@@ -126,7 +126,7 @@ export function LessonPage() {
   const moduleHref = coursePaths.module(level.id, moduleView.module.order);
   const next = nextLessonId(level, lessonId);
   const header = {
-    position: t("curriculum.player.position", { level: level.id, n: pad2(row.number), total: view.total }),
+    position: t("curriculum.player.position", { level: level.id, n: row.number, total: view.total }),
     title: row.lesson.title,
     meta: t("curriculum.player.meta", { n: row.lesson.order, m: row.lesson.estimatedMinutes }),
     closeTo: moduleHref,
@@ -166,7 +166,7 @@ export function LessonPage() {
             )}
             {done && next && (
               <Link className="btn btn-lg" to={coursePaths.lesson(next)}>
-                {t("curriculum.nextLesson")} <Icon name="arrowRight" size={18} />
+                {t("curriculum.nextLesson")}
               </Link>
             )}
             <Link className="btn-ghost" to={coursePaths.lesson("a1-01-02")}>

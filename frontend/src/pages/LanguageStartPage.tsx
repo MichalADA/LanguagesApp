@@ -56,14 +56,13 @@ export function LanguageStartPage() {
           {courses.map((item) => (
             <article key={item.id} className="featured-course-card">
               <div className="featured-course-main">
-                <div className="language-code" aria-hidden="true">{item.targetLanguage.toUpperCase()}</div>
+                <div className="lang-stamp big" aria-hidden="true">{item.targetLanguage}</div>
                 <div className="featured-course-copy">
                   <span className="featured-course-kicker">{t("course.ready")}</span>
                   <h2>{item.name[locale]}</h2>
                   <p>{item.nativeName} · A1–B1</p>
                 </div>
-                <span className="course-arrow" aria-hidden="true">→</span>
-              </div>
+                              </div>
               {item.id === course.id && (
                 <div className="course-progress">
                   <div className="course-progress-meta">
@@ -75,8 +74,7 @@ export function LanguageStartPage() {
               )}
               <button type="button" className="btn course-continue" onClick={() => openCourse(item.id)}>
                 {t("course.continueLearning")}
-                <span aria-hidden="true">→</span>
-              </button>
+                              </button>
             </article>
           ))}
         </section>
@@ -92,7 +90,7 @@ export function LanguageStartPage() {
           <div className="planned-language-grid">
             {planned.map((item) => (
               <article key={item.id} className="planned-language-card">
-                <span className="planned-language-flag" aria-hidden="true">{item.flag}</span>
+                <span className="lang-stamp" aria-hidden="true">{item.id.split("-")[1]}</span>
                 <div>
                   <h3>{item.name[locale]}</h3>
                   <span>{item.nativeName}</span>

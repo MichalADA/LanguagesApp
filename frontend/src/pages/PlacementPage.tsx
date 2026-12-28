@@ -145,17 +145,15 @@ export function PlacementPage() {
     );
   }
 
-  const header = { position: t("placement.title"), title: t("placement.title"), meta: t("placement.lede"), closeTo: "/" };
+  const header = { position: "", title: t("placement.title"), meta: t("placement.lede"), closeTo: "/" };
   const describe = (index: number) =>
     index >= modules.length ? t("placement.endOfCourse") : `${modules[index].levelId} · ${t("placement.module", { n: modules[index].module.order })}`;
 
   if (phase === "intro") {
-    const levels = [...new Set(modules.map((item) => item.levelId))].join(" → ");
     return (
       <div className="lesson-shell">
         <LessonProgress {...header} percent={0} />
         <main className="lesson-stage lesson-message placement">
-          <span className="eyebrow">{levels}</span>
           <h2 className="display lesson-message-title">{t("placement.heading")}</h2>
           <p className="step-lede">{t("placement.lede", { min: MIN_QUESTIONS, max: MAX_QUESTIONS })}</p>
           <ul className="placement-rules">
@@ -166,7 +164,7 @@ export function PlacementPage() {
           {completed.size > 0 && <p className="meta">{t("placement.keepsProgress")}</p>}
           <div className="summary-actions">
             <button type="button" className="btn btn-lg" onClick={start}>
-              {t("placement.start")} <Icon name="arrowRight" size={18} />
+              {t("placement.start")}
             </button>
             <Link className="btn-ghost" to={coursePaths.overview}>
               {t("placement.skip")}
@@ -212,7 +210,7 @@ export function PlacementPage() {
           {passed.length > 0 && <p className="meta">{t("placement.resultNote")}</p>}
           <div className="summary-actions">
             <button type="button" className="btn btn-lg" onClick={apply}>
-              {t(startModule ? "placement.apply" : "placement.applyAll")} <Icon name="arrowRight" size={18} />
+              {t(startModule ? "placement.apply" : "placement.applyAll")}
             </button>
             <button type="button" className="btn-ghost" onClick={start}>
               {t("placement.again")}

@@ -16,13 +16,8 @@ export function Topbar() {
           <Logo size={28} markOnly />
         </Link>
         <Link to="/jezyki" className="course-pill" title={t("course.switch")}>
-          <span className="course-flag" aria-hidden="true">
-            {course.flag}
-          </span>
+          <span className="lang-stamp" aria-hidden="true">{course.targetLanguage}</span>
           <span className="course-pill-name">{course.name[locale]}</span>
-          <span className="course-pill-pair">
-            {course.sourceLanguage.toUpperCase()} → {course.targetLanguage.toUpperCase()}
-          </span>
         </Link>
       </div>
 

@@ -42,7 +42,7 @@ export function GoalPicker({ onPicked }: { onPicked?: () => void }) {
   );
 }
 
-/** Cel dzienny na pulpicie: dzisiejszy XP względem celu, ostatni tydzień i łączny XP — bez karty, na tle. */
+/** Cel dzienny na pulpicie: dzisiejszy XP względem celu, pieczątki z ostatnich 7 dni i seria. */
 export function DailyGoalCard() {
   const { t, locale } = useI18n();
   const { status, summary, pending, reload } = useXp();
@@ -57,34 +57,21 @@ export function DailyGoalCard() {
       </section>
     );
   if (!summary) return <section className="daily-goal loading" role="status">{t("home.loading")}</section>;
-  const ratio = Math.min(1, summary.today / summary.goal);
-  const level = DAILY_GOALS.find((g) => g.xp === summary.goal);
-  const max = Math.max(summary.goal, ...summary.last7.map((d) => d.xp));
-  const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { weekday: "narrow" });
+  const dayLabel = (day: string) => new Date(`${day}T12:00:00`).toLocaleDateString(locale === "pl" ? "pl-PL" : "en-GB", { weekday: "short" }).replace(".", "");
   return (
-    <section className={summary.goalMet ? "daily-goal met" : "daily-goal"} aria-labelledby="daily-goal-title">
-      <h2 id="daily-goal-title" className="daily-goal-label">{t("xp.eyebrow")}</h2>
-      <p className="daily-goal-value" aria-label={t("xp.todayOf", { today: summary.today, goal: summary.goal })}>
-        <strong>{summary.today}</strong>
-        <span>/ {summary.goal} XP</span>
-      </p>
-      <span className="daily-goal-bar" aria-hidden="true">
-        <span style={{ width: `${ratio * 100}%` }} />
-      </span>
-      <span className="meta">
-        {summary.goalMet ? t("xp.goalMet") : t("xp.goalLeft", { n: summary.goal - summary.today })}
-        {level ? ` · ${t(`xp.levels.${level.id}`)}` : ""}
-      </span>
-      <div className="daily-goal-week" role="img" aria-label={t("xp.week")}>
+    <section className="daily-goal" aria-labelledby="daily-goal-title">
+      <h2 id="daily-goal-title">{t("xp.todayOf", { today: summary.today, goal: summary.goal })}</h2>
+      <ul className="daily-goal-week" aria-label={t("xp.week")}>
         {summary.last7.map((d, i) => (
-          <span key={d.day} className={d.xp >= summary.goal ? "met" : ""} title={`${d.day}: ${d.xp} XP`}>
-            <i style={{ height: `${Math.max(4, (d.xp / max) * 100)}%` }} />
-            <small className={i === 6 ? "is-today" : ""}>{dayLabel(d.day)}</small>
-          </span>
+          <li key={d.day} className={[d.xp >= summary.goal && "met", i === 6 && "is-today"].filter(Boolean).join(" ") || undefined}>
+            <i aria-label={`${d.xp} XP`}>{d.xp || ""}</i>
+            {dayLabel(d.day)}
+          </li>
         ))}
-      </div>
+      </ul>
+      <p>{summary.goalMet ? t("xp.goalMet") : t("xp.goalLeft", { n: summary.goal - summary.today })}</p>
       <div className="daily-goal-foot">
-        <span>{t("xp.total", { n: summary.total })} · {t("xp.streak", { n: summary.goalStreak })}</span>
+        <span>{summary.goalStreak > 1 ? t("xp.streak", { n: summary.goalStreak }) : t("xp.total", { n: summary.total })}</span>
         <button type="button" className="linklike" aria-expanded={editing} onClick={() => setEditing((v) => !v)}>
           {t("xp.changeGoal")}
         </button>

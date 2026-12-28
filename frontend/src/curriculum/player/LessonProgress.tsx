@@ -33,8 +33,8 @@ export function LessonProgress({ position, title, meta, closeTo, percent, stages
           <Icon name="close" size={18} />
         </Link>
         <div className="lesson-heading">
-          <span className="lesson-position">{position}</span>
-          <h1 className="lesson-title" lang="hr">{title}</h1>
+          {position && <span className="lesson-position">{position}</span>}
+          <h1 className="lesson-title">{title}</h1>
           <span className="sr-only">{meta}</span>
         </div>
         {counter && <p className="lesson-counter">{counter}</p>}

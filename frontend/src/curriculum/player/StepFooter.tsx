@@ -45,7 +45,6 @@ export function StepFooter({
           {secondary}
           <button ref={ref} type="button" className="btn btn-lg" onClick={onAction} disabled={disabled}>
             {label}
-            <Icon name="arrowRight" size={18} />
           </button>
         </div>
       </div>

@@ -143,7 +143,7 @@ export function ListeningGame() {
             <strong>{t(kind === "stories" ? `listening.storyLevels.${level}.name` : `listening.levels.${level}.name`)}</strong>
             <span className="muted">{t(kind === "stories" ? `listening.storyLevels.${level}.description` : `listening.levels.${level}.description`)}</span>
           </span>
-          <span className="mode-card-action">{t("listening.openLevel")} →</span>
+          <span className="mode-card-action">{t("listening.openLevel")}</span>
         </button>)}
       </div>
     </section>;

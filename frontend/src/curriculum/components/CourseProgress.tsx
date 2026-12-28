@@ -10,7 +10,7 @@ export function CourseProgress({ view }: { view: LevelView }) {
     <div className="course-progress-block">
       <div className="course-progress-head">
         <span className="course-level-name">
-          {view.level.id} · {view.level.title}
+          {view.level.id}, {view.level.title}
         </span>
         <span className="course-percent">{view.percent}%</span>
       </div>

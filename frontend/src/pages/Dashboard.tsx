@@ -20,10 +20,12 @@ import { PracticeSuggestions } from "@/practice/PracticeSuggestions";
 interface PlanStep {
   key: string;
   title: string;
-  /** Tytuł po chorwacku (lekcja kursu) — składany krojem słowa, nie interfejsu. */
-  target?: string;
   meta: string;
-  count: string | null;
+  /** Prawa kolumna cennika: czas albo stan. */
+  side: string | null;
+  minutes?: number;
+  /** Napis na przycisku, gdy krok trafia na szyld. */
+  cta: string;
   href: string;
   onStart?: () => void;
   done?: boolean;
@@ -31,6 +33,9 @@ interface PlanStep {
 
 /** Ok. pół minuty na pozycję powtórki — tyle wychodzi średnio w sesji FSRS. */
 const reviewMinutes = (n: number) => Math.max(1, Math.round(n / 2));
+
+/** Odmiana liczebnika w języku interfejsu: 1 karta, 3 karty, 18 kart. */
+const pluralForm = (n: number, locale: string) => new Intl.PluralRules(locale).select(n);
 
 export function Dashboard() {
   const { t, locale } = useI18n();
@@ -114,32 +119,32 @@ export function Dashboard() {
   const flashcardStart = (mode: FlashcardMode) => {
     writePreferences({ ...readPreferences(), mode, sessionSize: 10 });
   };
+  const minutes = (n: number) => t("home.minutes", { n });
 
   const hasSentences = course.id === "pl-hr";
   const newStep: PlanStep = {
     key: "new",
-    title: t("home.planNew"),
+    title: t("home.headNew", { n: 10 }),
     meta: t(account ? "home.planNewMeta" : "home.planNewGuest"),
-    count: "10",
+    side: minutes(reviewMinutes(10)), minutes: reviewMinutes(10),
+    cta: t("home.ctaNew"),
     href: account ? "/fiszki/sesja" : "/gry/bura",
     onStart: () => flashcardStart("NEW"),
   };
-  const reviewMeta = reviewCount === 0
-    ? t("home.planReviewsNone")
-    : [t(account ? "home.planReviewsMeta" : "home.planReviewsGuest"), reviewCount ? t("home.aboutMin", { n: reviewMinutes(reviewCount) }) : null]
-        .filter(Boolean).join(" · ");
   const reviewStep: PlanStep = {
     key: "reviews",
-    title: t("home.planReviews"),
-    meta: reviewMeta,
-    count: reviewsFailed ? "—" : reviewCount === null ? "…" : String(reviewCount),
+    title: reviewCount ? t(`home.headReviews.${pluralForm(reviewCount, locale)}`, { n: reviewCount }) : t("home.planReviews"),
+    meta: t(reviewCount === 0 ? "home.planReviewsNone" : account ? "home.planReviewsMeta" : "home.planReviewsGuest"),
+    side: reviewsFailed ? "—" : reviewCount === null ? "…" : reviewCount ? minutes(reviewMinutes(reviewCount)) : t("home.doneShort"),
+    minutes: reviewCount ? reviewMinutes(reviewCount) : undefined,
+    cta: t("home.ctaReviews"),
     href: reviewCount === 0 ? (account ? "/fiszki" : "/powtorki") : "/powtorki",
     onStart: reviewCount === 0 ? undefined : () => flashcardStart("REVIEW"),
     done: reviewCount === 0,
   };
   const practiceStep: PlanStep = hasSentences
-    ? { key: "sentences", title: t("home.planSentences"), meta: t("home.planSentencesMeta"), count: "10", href: "/gry/sentence-builder" }
-    : { key: "games", title: t("home.planGames"), meta: t("home.planGamesMeta"), count: null, href: "/gry" };
+    ? { key: "sentences", title: t("home.headSentences", { n: 10 }), meta: t("home.planSentencesMeta"), side: minutes(reviewMinutes(10)), minutes: reviewMinutes(10), cta: t("home.ctaSentences"), href: "/gry/sentence-builder" }
+    : { key: "games", title: t("home.headGames"), meta: t("home.planGamesMeta"), side: null, cta: t("home.ctaGames"), href: "/gry" };
   // Lekcja kursu jest krokiem planu (a nie osobnym blokiem nad nim): jej słowa trafiają potem do FSRS,
   // więc zastępuje losowe nowe słowa z talii — fiszki zostają w trybach.
   const currentView = courseView?.current;
@@ -147,66 +152,45 @@ export function Dashboard() {
   const lessonStep: PlanStep | null = currentLesson
     ? {
         key: "lesson",
-        title: t("home.planLesson", { n: currentView.lesson.number ?? currentLesson.order ?? 1 }),
-        target: currentLesson.title,
+        title: t("home.headLesson", { n: currentView.lesson.number ?? currentLesson.order ?? 1, title: currentLesson.title }),
         meta: [
-          currentView.module?.module
-            ? [courseView?.level?.id, t("home.planLessonModule", { n: currentView.module.module.order })].filter(Boolean).join(" · ")
-            : null,
-          t("home.aboutMin", { n: currentLesson.estimatedMinutes }),
+          currentView.module?.module ? t("home.onlyLesson", { level: courseView?.level?.id ?? "", n: currentView.module.module.order }) : null,
           courseView?.total ? t("home.planLessonDone", { done: courseView.completedCount, total: courseView.total }) : null,
-        ].filter(Boolean).join(" · "),
-        count: null,
+        ].filter(Boolean).join(". "),
+        side: minutes(currentLesson.estimatedMinutes),
+        minutes: currentLesson.estimatedMinutes,
+        cta: t("home.ctaLesson"),
         href: coursePaths.lesson(currentLesson.id),
       }
     : null;
   const plan = [reviewStep, lessonStep ?? newStep, practiceStep];
-  // Krok „next” sam jest główną akcją strony — nie ma osobnego przycisku, który by go dublował.
+  // Pierwszy krok z pracą trafia na szyld (jedyny główny przycisk), reszta do cennika pod spodem.
   const next = plan.find(step => !step.done) ?? newStep;
-  const headline = next === reviewStep && reviewCount
-    ? t("home.headReviews", { n: reviewCount, m: reviewMinutes(reviewCount) })
-    : next === lessonStep
-      ? t("home.headLesson")
-      : next === newStep
-        ? t("home.headNew", { n: 10 })
-        : next.key === "sentences" ? t("home.headSentences", { n: 10 }) : t("home.headGames");
-
-  const dateLocale = locale === "pl" ? "pl-PL" : "en-GB";
-  const today = new Date().toLocaleDateString(dateLocale, { weekday: "long", day: "numeric", month: "long" });
+  const later = plan.filter(step => step !== next);
 
   return <div className="page page-wide dashboard">
-    <div className="dashboard-main">
-      <section className="today" aria-labelledby="today-title">
-        <header className="today-head">
-          <span className="eyebrow">{today} · {course.name[locale]}</span>
-          <h1 id="today-title">
-            {headline}
-            {next === lessonStep && lessonStep?.target && <> <span className="today-target" lang="hr">{lessonStep.target}</span></>}
-          </h1>
-        </header>
+    <section className="sign" aria-labelledby="today-title">
+      <div>
+        <h1 id="today-title">{next.title}</h1>
+        <p>{next.meta}{next.minutes ? `, ${t("home.aboutMin", { n: next.minutes })}` : ""}</p>
+      </div>
+      <Link className="btn plan-step next" to={next.href} onClick={next.onStart}>{next.cta}</Link>
+    </section>
 
-        <ol className="plan-steps" aria-label={t("home.planLabel")}>
-          {plan.map((step, index) => (
+    <div className="dashboard-main">
+      <section className="today" aria-labelledby="later-title">
+        <h2 id="later-title">{t("home.later")}</h2>
+        <ul className="plan-steps">
+          {later.map(step => (
             <li key={step.key}>
-              <Link
-                className={["plan-step", step.done && "done", step === next && "next"].filter(Boolean).join(" ")}
-                to={step.href}
-                onClick={step.onStart}
-                aria-current={step === next ? "step" : undefined}
-              >
-                <span className="plan-step-index" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
-                <span className="plan-step-body">
-                  <span className="plan-step-title">
-                    {step.title}
-                    {step.target && <span className="plan-step-target" lang="hr">{step.target}</span>}
-                  </span>
-                  <span className="plan-step-meta">{step.meta}</span>
-                </span>
-                {step.count !== null && <span className="plan-step-count">{step.count}</span>}
+              <Link className={step.done ? "plan-step done" : "plan-step"} to={step.href} onClick={step.onStart}>
+                <span className="menu-name">{step.title}</span>
+                {step.side && <span className="menu-side">{step.side}</span>}
+                <span className="menu-note">{step.meta}</span>
               </Link>
             </li>
           ))}
-        </ol>
+        </ul>
         {reviewsFailed && (
           <div className="inline-alert" role="alert">
             <span>{t("reviews.error")}</span>
@@ -216,7 +200,7 @@ export function Dashboard() {
         {offerPlacement && (
           <p className="placement-cta">
             <span>{t("placement.homeHint")}</span>
-            <Link className="text-link" to="/test-poziomujacy">{t("placement.homeCta")} →</Link>
+            <Link className="text-link" to="/test-poziomujacy">{t("placement.homeCta")}</Link>
           </p>
         )}
         <Link className="text-link today-more" to="/gry">{t("home.allGames")}</Link>
@@ -228,7 +212,6 @@ export function Dashboard() {
           module={currentView?.module?.module?.order}
           lessonNumber={currentView?.lesson.number ?? 0}
           title={t("practice.onHome")}
-          className="home-practice"
         />
       )}
 
@@ -285,13 +268,15 @@ export function Dashboard() {
 
     <aside className="dashboard-rail">
       <DailyGoalCard />
-      <section className="streak ruled" aria-labelledby="streak-title">
-        <span className={streak > 0 ? "streak-value on" : "streak-value"}>{streak}</span>
-        <div>
-          <h2 id="streak-title" className="streak-label">{t("home.streakDays")}</h2>
-          <span className="meta">{t(activeToday ? "home.streakToday" : streak > 0 ? "home.streakKeep" : "home.streakStart")}</span>
-        </div>
-      </section>
+      {streak > 0 && (
+        <section className="streak" aria-labelledby="streak-title">
+          <span className="streak-value on">{streak}</span>
+          <div>
+            <h2 id="streak-title" className="streak-label">{t("home.streakDays")}</h2>
+            <span className="meta">{t(activeToday ? "home.streakToday" : "home.streakKeep")}</span>
+          </div>
+        </section>
+      )}
     </aside>
   </div>;
 }

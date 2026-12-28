@@ -71,7 +71,6 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="sidebar">
         <NavLink to="/" className="brand" aria-label="Lexodromia">
           <Logo size={30} />
-          <span className="brand-tagline">{t("app.tagline")}</span>
         </NavLink>
 
         <nav className="nav">

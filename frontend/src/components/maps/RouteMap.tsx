@@ -25,15 +25,9 @@ export function RouteMap({ route, stopIndex, legProgress, labels }: Props) {
   return (
     <div className="routemap">
       <svg viewBox="0 0 320 200" className="routemap-svg" role="img" aria-label={route.name.pl}>
-        <defs>
-          <linearGradient id="sea" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="rgba(158,37,66,0.12)" />
-            <stop offset="100%" stopColor="rgba(158,37,66,0.02)" />
-          </linearGradient>
-        </defs>
 
         {/* Delikatna sugestia wybrzeża — równoległa krzywa, nie mapa polityczna. */}
-        <path d={coastPath(stops)} fill="url(#sea)" stroke="none" />
+        <path d={coastPath(stops)} fill="var(--burgundy-soft)" stroke="none" />
 
         <polyline
           points={line}

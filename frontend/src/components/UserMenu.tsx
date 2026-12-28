@@ -52,7 +52,7 @@ export function UserMenu() {
           </span>
         </span>
         <span className="usermenu-caret" aria-hidden="true">
-          <Icon name="arrowRight" size={14} />
+          <Icon name="chevronDown" size={16} />
         </span>
       </button>
 

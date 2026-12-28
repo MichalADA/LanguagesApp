@@ -74,7 +74,6 @@ export function TestResult({
         {passed ? (
           <Link className="btn btn-lg" to={courseHref}>
             {t("curriculum.player.backToCourse")}
-            <Icon name="arrowRight" size={18} />
           </Link>
         ) : (
           <button type="button" className="btn btn-lg" onClick={onRestart}>

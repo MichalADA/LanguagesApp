@@ -118,7 +118,7 @@ export function DialogueScene({ story, mission, run, world, audio, xp, onAnswer,
           <span>{t(voiceOn ? "stories.voiceOn" : "stories.voiceOff")}</span>
         </button>
         <span className="vn-xp" aria-label={`XP: ${xp}`}>
-          ★ {xp} XP
+          {xp} XP
         </span>
       </header>
 
@@ -181,7 +181,7 @@ export function DialogueScene({ story, mission, run, world, audio, xp, onAnswer,
         ) : node.kind === "say" ? (
           <div className="vn-actions">
             <button type="button" className="btn btn-lg vn-continue" onClick={() => onAnswer({ kind: "continue" })} autoFocus>
-              {t("stories.continue")} <Icon name="arrowRight" size={18} />
+              {t("stories.continue")}
             </button>
           </div>
         ) : node.kind === "choice" ? (
@@ -328,7 +328,7 @@ function FeedbackView({ run, onProceed, audio }: { run: RunState; onProceed: () 
       {feedback.explanation && feedback.verdict !== "correct" && <p className="vn-explanation">{feedback.explanation}</p>}
       <div className="vn-actions">
         <button type="button" className="btn btn-lg" onClick={onProceed} autoFocus>
-          {t(feedback.retry ? "stories.tryAgain" : "stories.continue")} <Icon name="arrowRight" size={18} />
+          {t(feedback.retry ? "stories.tryAgain" : "stories.continue")}
         </button>
       </div>
     </div>

@@ -57,7 +57,6 @@ export function ProgressPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("progress.eyebrow")}</span>
         <h1>{t("progress.title")}</h1>
       </header>
 

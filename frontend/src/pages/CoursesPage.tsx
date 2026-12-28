@@ -17,7 +17,6 @@ export function CoursesPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("course.title")}</span>
         <h1>{t("nav.courses")}</h1>
         <p className="lede">{t("course.subtitle")}</p>
       </header>
@@ -30,12 +29,12 @@ export function CoursesPage() {
             return (
               <article key={c.id} className={active ? "panel panel-pad course-card on" : "panel panel-pad course-card"}>
                 <div className="row" style={{ gap: 12, alignItems: "center" }}>
-                  <span className="course-flag big" aria-hidden="true">
-                    {c.flag}
+                  <span className="lang-stamp big" aria-hidden="true">
+                    {c.targetLanguage}
                   </span>
                   <div className="stack" style={{ gap: 2 }}>
                     <h2 style={{ fontSize: 20 }}>{c.name[locale]}</h2>
-                    <span className="mono dim" style={{ fontSize: 12 }}>
+                    <span className="mono dim" style={{ fontSize: 15 }}>
                       {c.nativeName} · {c.sourceLanguage.toUpperCase()} → {c.targetLanguage.toUpperCase()}
                     </span>
                   </div>
@@ -58,7 +57,7 @@ export function CoursesPage() {
                 )}
 
                 <div className="row" style={{ justifyContent: "space-between", marginTop: 4 }}>
-                  <span className="mono dim" style={{ fontSize: 12 }}>
+                  <span className="mono dim" style={{ fontSize: 15 }}>
                     {c.specialCharacters.join(" ")}
                   </span>
                   {active ? (
@@ -81,9 +80,9 @@ export function CoursesPage() {
           {PLANNED_COURSES.filter((c) => locale !== "pl" || c.id !== "en-pl").map((c) => (
             <div key={c.id} className="list-row">
               <span className="row" style={{ gap: 10 }}>
-                <span aria-hidden="true">{c.flag}</span>
+                <span className="lang-stamp" aria-hidden="true">{c.id.split("-")[1]}</span>
                 <span className="muted">{c.name[locale]}</span>
-                <span className="mono dim" style={{ fontSize: 12 }}>
+                <span className="mono dim" style={{ fontSize: 15 }}>
                   {c.nativeName}
                 </span>
               </span>

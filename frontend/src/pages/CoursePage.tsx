@@ -1,8 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Icon } from "@/components/Icon";
 import { useI18n } from "@/i18n";
-import { useCourse } from "@/courses/CourseProvider";
 import { useCurriculum } from "@/curriculum/CurriculumProvider";
 import { ContinueCourse } from "@/curriculum/components/ContinueCourse";
 import { CourseModule } from "@/curriculum/components/CourseModule";
@@ -13,8 +11,7 @@ import type { CefrLevelId } from "@/curriculum/types";
 
 /** Strona kursu (CourseOverview): poziom, postęp i moduły jako akordeon. */
 export function CoursePage() {
-  const { t, locale } = useI18n();
-  const { course } = useCourse();
+  const { t } = useI18n();
   const { status, outline, levelView, completed } = useCurriculum();
   // Domyślnie poziom, na którym faktycznie jesteś (pierwszy z nieukończoną lekcją).
   const [picked, setPicked] = useState<CefrLevelId | null>(null);
@@ -29,7 +26,6 @@ export function CoursePage() {
   return (
     <div className="page page-wide course-page">
       <header className="page-head">
-        <span className="eyebrow">{course.name[locale]}</span>
         <h1>{t("curriculum.title")}</h1>
         <p className="lede">{t("curriculum.subtitle")}</p>
       </header>
@@ -39,7 +35,7 @@ export function CoursePage() {
       {status === "ready" && completed.size === 0 && (
         <p className="placement-cta">
           <span>{t("placement.homeHint")}</span>
-          <Link className="text-link" to="/test-poziomujacy">{t("placement.railCta")} →</Link>
+          <Link className="text-link" to="/test-poziomujacy">{t("placement.railCta")}</Link>
         </p>
       )}
 
@@ -76,10 +72,9 @@ export function CoursePage() {
             <ContinueCourse view={view} variant="rail" />
             {/* Test poziomujący — zawsze pod ręką; przed pierwszą lekcją jako zachęta, potem jako „przeskocz dalej”. */}
             <div className="surface placement-rail">
-              <span className="eyebrow">{t("placement.title")}</span>
-              <p>{t(completed.size ? "placement.railTextProgress" : "placement.railText")}</p>
-              <Link className={completed.size ? "btn-ghost" : "btn"} to="/test-poziomujacy">
-                {t("placement.railCta")} <Icon name="arrowRight" size={16} />
+                            <p>{t(completed.size ? "placement.railTextProgress" : "placement.railText")}</p>
+              <Link className="btn-ghost" to="/test-poziomujacy">
+                {t("placement.railCta")}
               </Link>
             </div>
             <p className="meta course-rail-note">{t("curriculum.trainingNote")}</p>

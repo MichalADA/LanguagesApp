@@ -1,5 +1,5 @@
 /**
- * Jeden zestaw ikon liniowych: siatka 24 px, kreska 1.75, zaokrąglone końce.
+ * Jeden zestaw ikon liniowych: siatka 24 px, gruba kreska 2.25 z prostymi końcami, jak znak z szablonu.
  * Zastępuje mieszankę glifów Unicode, które na różnych systemach renderowały
  * się w różnych fontach i rozmiarach.
  */
@@ -42,9 +42,9 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.75}
-      strokeLinecap="round"
-      strokeLinejoin="round"
+      strokeWidth={2.25}
+      strokeLinecap="butt"
+      strokeLinejoin="miter"
       aria-hidden="true"
       focusable="false"
     >

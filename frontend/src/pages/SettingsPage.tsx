@@ -26,14 +26,13 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="page">
+    <div className="page settings-page">
       <header className="page-head">
-        <span className="eyebrow">{t("settings.eyebrow")}</span>
         <h1>{t("settings.title")}</h1>
       </header>
 
       <section className="panel panel-pad stack" style={{ gap: 18 }}>
-        <h2 style={{ fontSize: 18 }}>{t("settings.interface")}</h2>
+        <h2>{t("settings.interface")}</h2>
         <Row label={t("settings.uiLanguage")} value={t("settings.uiLanguageNote")}>
           <div className="row" style={{ gap: 8 }}>
             {UI_LOCALES.map((l) => (
@@ -51,13 +50,13 @@ export function SettingsPage() {
       </section>
 
       <section className="panel panel-pad stack" style={{ gap: 14 }} aria-labelledby="settings-goal">
-        <h2 id="settings-goal" style={{ fontSize: 18 }}>{t("xp.settingsTitle")}</h2>
+        <h2 id="settings-goal">{t("xp.settingsTitle")}</h2>
         <p className="muted">{t("xp.settingsNote")}</p>
         <GoalPicker />
       </section>
 
       <section className="panel panel-pad stack" style={{ gap: 20 }}>
-        <h2 style={{ fontSize: 18 }}>{t("settings.gameplay")}</h2>
+        <h2>{t("settings.gameplay")}</h2>
 
         <Row label={t("settings.timeLimit")} value={t("settings.seconds", { n: s.timeLimit })}>
           <input
@@ -107,7 +106,7 @@ export function SettingsPage() {
       </section>
 
       <section className="panel panel-pad stack" style={{ gap: 14 }}>
-        <h2 style={{ fontSize: 18 }}>{t("settings.data")}</h2>
+        <h2>{t("settings.data")}</h2>
         <div className="list">
           <div className="list-row">
             <span className="muted">{t("settings.deck")}</span>
@@ -161,8 +160,8 @@ function Row({ label, value, children }: { label: string; value: string; childre
   return (
     <div className="settings-row">
       <div className="stack" style={{ gap: 2 }}>
-        <span style={{ fontSize: 15, fontWeight: 500 }}>{label}</span>
-        <span className="mono dim" style={{ fontSize: 12 }}>
+        <span style={{ fontWeight: 700 }}>{label}</span>
+        <span className="mono dim" style={{ fontSize: 15 }}>
           {value}
         </span>
       </div>

@@ -68,7 +68,6 @@ export function StatsPage() {
     return (
       <div className="page">
         <header className="page-head">
-          <span className="eyebrow">{t("stats.eyebrow")}</span>
           <h1>{t("stats.title")}</h1>
           <p className="lede">{t("stats.accountData")}</p>
         </header>
@@ -106,7 +105,6 @@ export function StatsPage() {
   return (
     <div className="page">
       <header className="page-head">
-        <span className="eyebrow">{t("stats.eyebrow")}</span>
         <h1>{t("stats.title")}</h1>
       </header>
 
@@ -131,7 +129,7 @@ export function StatsPage() {
                   <span style={{ fontSize: 15, fontWeight: 500 }}>
                     {level.id} · {t(level.nameKey)}
                   </span>
-                  <span className="mono dim" style={{ fontSize: 13 }}>
+                  <span className="mono dim" style={{ fontSize: 15 }}>
                     {pct}%
                   </span>
                 </div>
@@ -148,7 +146,7 @@ export function StatsPage() {
           {byPos.map((r) => (
             <div key={r.pos} className="list-row">
               <span className="muted">{r.pos}</span>
-              <span className="mono" style={{ fontSize: 13 }}>
+              <span className="mono" style={{ fontSize: 15 }}>
                 {r.learned} / {r.count}
               </span>
             </div>
@@ -164,7 +162,7 @@ export function StatsPage() {
             return (
               <div key={g.id} className="list-row">
                 <span>{t(g.nameKey)}</span>
-                <span className="mono dim" style={{ fontSize: 13 }}>
+                <span className="mono dim" style={{ fontSize: 15 }}>
                   {rec
                     ? t("games.record", { score: rec.bestScore, rounds: rec.rounds })
                     : t("games.noRound")}

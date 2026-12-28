@@ -381,7 +381,7 @@ export function OdmianaGame() {
               {hardest.map(([label, n]) => (
                 <div key={label} className="list-row">
                   <span style={{ fontSize: 17, fontWeight: 600 }}>{label}</span>
-                  <span className="mono dim" style={{ fontSize: 12 }}>
+                  <span className="mono dim" style={{ fontSize: 15 }}>
                     {t("odmiana.result.missCount", { n })}
                   </span>
                 </div>
