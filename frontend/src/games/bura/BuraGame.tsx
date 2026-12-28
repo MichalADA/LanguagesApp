@@ -163,7 +163,7 @@ export function BuraGame() {
       <div className="stack" style={{ gap: 24 }}>
         <PoolPicker value={selection} onChange={setSelection} poolSize={pool.length} />
         <div className="row" style={{ gap: 16 }}>
-          <button type="button" className="btn" onClick={start} disabled={pool.length === 0}>
+          <button type="button" className="btn btn-lg" onClick={start} disabled={pool.length === 0}>
             {t("common.start")}
           </button>
           <span className="stat-note">
@@ -175,7 +175,9 @@ export function BuraGame() {
           </span>
         </div>
 
-        <div className="grid grid-3 rules">
+        <details className="pool-more">
+          <summary>{t("pool.rulesTitle")}</summary>
+        <div className="rules">
           <Rule title={t("game.rules.lives", { n: settings.lives })}>
             {t("game.rules.livesNote")}
           </Rule>
@@ -184,6 +186,7 @@ export function BuraGame() {
             {settings.lenientDiacritics ? t("game.rules.almostOn") : t("game.rules.almostOff")}
           </Rule>
         </div>
+        </details>
       </div>
     );
   }

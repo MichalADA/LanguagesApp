@@ -28,19 +28,13 @@ export function LessonRow({ row, primary = false }: { row: LessonView; primary?:
         <span className="lesson-row-desc">{lesson.shortDescription}</span>
       </span>
       <span className="lesson-row-meta">{t("curriculum.minutes", { n: lesson.estimatedMinutes })}</span>
-      <span className="lesson-row-action">
-        {status === "current" ? (
-          <span className={primary ? "btn btn-sm" : "lesson-row-link"}>
-            {t("curriculum.continue")}
-          </span>
-        ) : status === "locked" ? (
-          <span className="sr-only">{t("curriculum.lessonStatus.locked")}</span>
-        ) : (
-          <span className="lesson-row-link">
-            {t(status === "completed" ? "curriculum.repeat" : "curriculum.start")}
-          </span>
-        )}
-      </span>
+      {status === "current" && primary ? (
+        <span className="lesson-row-action">
+          <span className="btn btn-sm">{t("curriculum.continue")}</span>
+        </span>
+      ) : (
+        <span className="sr-only">{t(`curriculum.lessonStatus.${status}`)}</span>
+      )}
     </>
   );
 

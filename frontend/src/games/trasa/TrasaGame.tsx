@@ -210,7 +210,7 @@ export function TrasaGame() {
         {map}
         <PoolPicker value={selection} onChange={setSelection} poolSize={pool.length} />
         <div className="row" style={{ gap: 16 }}>
-          <button type="button" className="btn" onClick={start} disabled={pool.length === 0}>
+          <button type="button" className="btn btn-lg" onClick={start} disabled={pool.length === 0}>
             {journey.correct > 0 ? t("common.continue") : t("trasa.startJourney")}
           </button>
           <span className="stat-note">{t("trasa.noTimer")}</span>

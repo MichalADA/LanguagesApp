@@ -483,7 +483,7 @@ p { margin: 0; text-wrap: pretty; }
 }
 .form-message.error { color: var(--error); background: var(--error-soft); }
 
-.rules { border-top: 1px solid var(--border); padding-top: var(--space-5); gap: var(--space-5); }
+.rules { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-2) 0 var(--space-4); max-width: 62ch; }
 .rule { font-size: var(--text-md); line-height: 1.55; color: var(--text-secondary); }
 .rule strong { color: var(--text-primary); display: block; margin-bottom: 4px; }
 
@@ -1343,7 +1343,7 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
 
 .course-layout { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr); gap: var(--space-7); align-items: start; }
 .course-main { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.course-rail { display: flex; flex-direction: column; gap: var(--space-4); position: sticky; top: 88px; min-width: 0; }
+.course-rail { display: flex; flex-direction: column; gap: var(--space-6); position: sticky; top: 88px; min-width: 0; }
 .course-rail-progress { padding: 0; }
 .course-rail-note { padding: 0; }
 .course-rail .surface.course-rail-progress { background: none; border: 0; }
@@ -1407,7 +1407,9 @@ input[type="range"]::-moz-range-thumb { width: 12px; height: 12px; border-radius
   color: var(--text-primary);
 }
 a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
-.lesson-row.current .lesson-row-title { color: var(--burgundy-text); }
+/* Bieżąca lekcja: papierowa zakładka z burgundowym grzbietem. */
+.lesson-row.current { margin: var(--space-2) 0; padding: 14px var(--space-4) 14px 14px; background: var(--surface); border-left: 6px solid var(--burgundy-primary); border-radius: var(--radius-sm); box-shadow: var(--shadow-md); }
+.lesson-row.current .lesson-row-title { color: var(--burgundy-text); font-size: var(--text-lg); }
 .lesson-row.locked { color: var(--text-tertiary); cursor: default; }
 .lesson-row-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .lesson-row-title { display: flex; align-items: baseline; gap: 6px; font-size: var(--text-md); font-weight: 700; line-height: 1.35; }
@@ -1418,7 +1420,6 @@ a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
 .lesson-row.locked .lesson-row-desc { color: var(--text-tertiary); }
 .lesson-row-meta { font-size: var(--text-md); font-weight: 700; line-height: 1.35; white-space: nowrap; }
 .lesson-row-action { grid-column: 2 / -1; min-width: 0; }
-.lesson-row-link { font-size: var(--text-md); font-weight: 700; color: var(--burgundy-text); text-decoration: underline; text-underline-offset: 3px; }
 .lesson-row-action .btn { margin-top: var(--space-2); }
 
 .lesson-mark { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: var(--text-tertiary); }
@@ -1640,15 +1641,22 @@ a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
 .feedback-explanation { color: var(--text-tertiary) !important; }
 
 /* Podsumowanie */
-.step-summary { align-items: flex-start; }
+.step-summary { align-items: flex-start; gap: var(--space-6); }
+.summary-sign { width: 100%; grid-template-columns: auto minmax(0, 1fr); align-items: center; padding: 40px 38px 36px; }
+.summary-sign h2 { color: var(--paint); font-size: 32px; line-height: 1.2; }
+.summary-sign p { margin-top: var(--space-1); }
+.summary-sign .btn { grid-column: 1 / -1; justify-self: stretch; margin-top: var(--space-2); }
+.summary-stamp { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; border: 3px solid var(--paint); outline: 1.5px solid var(--paint); outline-offset: -11px; font: 700 27px/1 var(--display); color: var(--paint); transform: rotate(-11deg); animation: stamp 0.32s cubic-bezier(0.3, 1.4, 0.6, 1) 0.15s both; }
+@keyframes stamp { from { opacity: 0; transform: rotate(-24deg) scale(1.7); } to { opacity: 1; transform: rotate(-11deg) scale(1); } }
 .summary-mark { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--shutter); color: var(--paint); transform: rotate(-8deg); }
+.summary-review { font-size: var(--text-md); color: var(--text-primary); }
 .summary-title { font-family: var(--display); font-weight: 700; font-size: 42px; letter-spacing: -0.02em; line-height: 1.1; }
 .summary-grid { width: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-7); margin-top: var(--space-3); }
 .summary-grid > section { display: flex; flex-direction: column; gap: var(--space-3); padding-top: var(--space-4); border-top: 1px solid var(--border); }
 .summary-recap, .summary-words { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: var(--text-md); }
 .summary-recap li { color: var(--text-secondary); }
 .summary-words li { display: flex; justify-content: space-between; gap: var(--space-3); }
-.summary-actions { display: flex; gap: var(--space-3); flex-wrap: wrap; margin-top: var(--space-3); }
+.summary-actions { display: flex; align-items: center; gap: var(--space-3) var(--space-5); flex-wrap: wrap; }
 
 /* Odsłuch — wspólny przycisk (src/components/AudioButton.tsx) */
 .spoken { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; max-width: 100%; }
@@ -1735,8 +1743,6 @@ a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
 
 /* Wynik testu A1 — bez zaliczeń; sekcje „dobrze opanowane” / „warto powtórzyć” */
 .test-closing { font-size: var(--text-md); }
-.test-score { display: flex; align-items: baseline; gap: var(--space-4); flex-wrap: wrap; }
-.test-score strong { font-family: var(--display); font-size: 42px; font-weight: 700; letter-spacing: -0.02em; line-height: 1; color: var(--gold-text); }
 .test-sections { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-direction: column; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .test-sections li { display: grid; grid-template-columns: 130px minmax(0, 1fr) 56px 150px; align-items: center; gap: var(--space-4); padding: 14px 0; font-size: var(--text-md); }
 .test-sections li + li { border-top: 1px solid var(--border); }
@@ -1753,15 +1759,10 @@ a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
 .lesson-resume { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; margin-bottom: var(--space-5); padding-bottom: var(--space-3); border-bottom: 1px solid var(--border); font-size: var(--text-md); color: var(--text-secondary); }
 .lesson-retry-note { margin-bottom: var(--space-4); font-size: var(--text-md); color: var(--warn-text); }
 .lesson-optional-note { margin-bottom: var(--space-4); font-size: var(--text-sm); color: var(--text-tertiary); }
-.summary-mark.pending { background: none; border: 2px dashed var(--border-strong); color: var(--text-secondary); }
 .summary-verdict { font-size: var(--text-md); color: var(--text-primary); }
-.summary-review p { margin: 0; }
 .summary-extra { width: 100%; padding-top: var(--space-3); border-top: 1px solid var(--border); }
 .summary-extra summary { cursor: pointer; font-size: var(--text-md); font-weight: 500; color: var(--text-secondary); min-height: 32px; display: flex; align-items: center; }
 .summary-extra .summary-words { margin-top: var(--space-3); }
-.test-verdict { font-size: var(--text-md); font-weight: 600; }
-.test-verdict.pass { color: var(--success); }
-.test-verdict.fail { color: var(--burgundy-text); }
 .feedback-rule { color: var(--text-secondary) !important; }
 .feedback-rule b { font-weight: 600; color: var(--text-primary); }
 
@@ -2038,12 +2039,30 @@ a.lesson-row:hover .lesson-row-title { color: var(--burgundy-text); }
 .review-stage .btn { align-self: flex-start; }
 
 @media (max-width: 560px) {
+  .summary-sign { grid-template-columns: minmax(0, 1fr); padding: 30px 24px 26px; }
+  .game-menu > .btn, .pool-picker + .row > .btn { width: 100%; align-self: stretch; }
   .review-stage .btn { align-self: stretch; }
   .review-prompt { font-size: var(--word-sm); }
 }
 
 /* Ustawienia: sekcje pod linią zamiast kart; opcje celu to lista, nie kafelki. */
 .settings-page > .panel { background: none; border: 0; border-top: 2px solid var(--text-primary); border-radius: 0; padding: var(--space-5) 0 0; }
+
+/* Start gry: lista z jednym zaznaczonym wierszem, reszta wyborów zwinięta, jeden przycisk. */
+.game-menu { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-5); }
+.pool-picker { display: flex; flex-direction: column; gap: var(--space-3); width: 100%; max-width: 620px; }
+.pool-list { display: flex; flex-direction: column; border-top: 2px solid var(--text-primary); max-width: 620px; }
+.pool-list .tile { display: grid; grid-template-columns: 22px auto minmax(0, 1fr); align-items: center; gap: var(--space-3); min-height: 50px; padding: 8px 0; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; background: none; box-shadow: none; }
+.pool-list .tile::before { content: ""; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border-strong); }
+.pool-list .tile.on::before { border: 6px solid var(--shutter); }
+.pool-list .tile:hover { background: var(--surface-hover); }
+.tile-name { font-size: var(--text-lg); font-weight: 700; }
+.pool-list .tile-note { text-align: right; font-size: var(--text-md); color: var(--text-secondary); }
+.pool-more > summary { display: flex; align-items: center; gap: var(--space-2); min-height: var(--tap); font-weight: 700; color: var(--burgundy-text); cursor: pointer; list-style: none; }
+.pool-more > summary::-webkit-details-marker { display: none; }
+.pool-more > summary::before { content: "+"; width: 22px; text-align: center; font-size: var(--text-xl); line-height: 1; }
+.pool-more[open] > summary::before { content: "−"; }
+.pool-topics { display: flex; flex-wrap: wrap; gap: var(--space-2); padding: var(--space-2) 0; }
 
 /* Znak języka kursu — kod w pieczątce zamiast flagi-emoji. Działa dla każdego kursu. */
 .lang-stamp { display: inline-grid; place-items: center; flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--shutter); color: var(--shutter-dark); font: 700 14px/1 var(--sans); text-transform: uppercase; }

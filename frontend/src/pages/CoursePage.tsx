@@ -66,10 +66,10 @@ export function CoursePage() {
           </section>
 
           <aside className="course-rail">
+            <ContinueCourse view={view} variant="rail" />
             <div className="surface course-rail-progress">
               <CourseProgress view={view} />
             </div>
-            <ContinueCourse view={view} variant="rail" />
             {/* Test poziomujący — zawsze pod ręką; przed pierwszą lekcją jako zachęta, potem jako „przeskocz dalej”. */}
             <div className="surface placement-rail">
                             <p>{t(completed.size ? "placement.railTextProgress" : "placement.railText")}</p>

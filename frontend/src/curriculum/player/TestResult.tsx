@@ -1,10 +1,9 @@
 import { Link } from "react-router-dom";
-import { Icon } from "@/components/Icon";
 import { SpokenText } from "@/components/AudioButton";
 import { useT } from "@/i18n";
 import { TEST_SECTIONS, type SummaryStep } from "../types";
 import { TEST_SECTION_THRESHOLD, type LessonEvaluation } from "../grading";
-import { ScoreLine } from "./LessonStep";
+import { ResultSign, ScoreLine } from "./LessonStep";
 
 /** Sekcja „dobrze opanowana” — wskazówka, co powtórzyć (niezależna od progu zaliczenia). */
 const STRONG = 0.75;
@@ -27,26 +26,26 @@ export function TestResult({
   const t = useT();
   const { sections, passed, mistakes } = evaluation;
   const scored = TEST_SECTIONS.filter((section) => sections[section] && sections[section]!.total > 0);
-  const percent = Math.round(evaluation.firstTry * 100);
   const strong = scored.filter((s) => sections[s]!.correct / sections[s]!.total >= STRONG);
   const weak = scored.filter((s) => !strong.includes(s));
 
   return (
     <div className="step step-summary test-result">
-      <span className={passed ? "summary-mark" : "summary-mark pending"} aria-hidden="true">
-        <Icon name={passed ? "check" : "repeat"} size={26} />
-      </span>
-      {passed && step.closing && (
-        <p className="test-closing">
-          <SpokenText text={step.closing.target} src={step.closing.audioSrc} /> <span className="muted">— {step.closing.source}</span>
-        </p>
+      {passed ? (
+        <>
+          <ResultSign title={step.title} verdict={t("curriculum.player.testPassed")} evaluation={evaluation} href={courseHref} label={t("curriculum.player.backToCourse")} />
+          {step.closing && (
+            <p className="test-closing">
+              <SpokenText text={step.closing.target} src={step.closing.audioSrc} /> <span className="muted">— {step.closing.source}</span>
+            </p>
+          )}
+        </>
+      ) : (
+        <>
+          <h2 className="summary-title">{t("curriculum.player.testFailed")}</h2>
+          <ScoreLine evaluation={evaluation} />
+        </>
       )}
-      <h2 className="summary-title">{passed ? step.title : t("curriculum.player.testFailed")}</h2>
-      <div className="test-score">
-        <strong>{percent}%</strong>
-        <span className={passed ? "test-verdict pass" : "test-verdict fail"}>{t(passed ? "curriculum.player.testPassed" : "curriculum.player.testFailed")}</span>
-      </div>
-      <ScoreLine evaluation={evaluation} />
 
       <ul className="test-sections">
         {scored.map((section) => {
@@ -71,11 +70,7 @@ export function TestResult({
       {weak.length > 0 && <p className="muted">{t("curriculum.player.testAdvice")}</p>}
 
       <div className="summary-actions">
-        {passed ? (
-          <Link className="btn btn-lg" to={courseHref}>
-            {t("curriculum.player.backToCourse")}
-          </Link>
-        ) : (
+        {!passed && (
           <button type="button" className="btn btn-lg" onClick={onRestart}>
             {t("curriculum.player.testRetake")}
           </button>
@@ -85,7 +80,7 @@ export function TestResult({
             {t("curriculum.player.retryMistakes", { n: mistakes.length })}
           </button>
         )}
-        <Link className="btn-ghost" to={moduleHref}>
+        <Link className="text-link" to={moduleHref}>
           {t("curriculum.player.backToModule")}
         </Link>
       </div>

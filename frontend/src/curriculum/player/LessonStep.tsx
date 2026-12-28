@@ -4,7 +4,7 @@ import { Icon } from "@/components/Icon";
 import { AudioButton, BilingualLine, SpokenText } from "@/components/AudioButton";
 import { useT } from "@/i18n";
 import type { Conjugation, IntroStep, ListenStep, LessonContent, StructureStep, SummaryStep, VocabListStep, WordStep } from "../types";
-import { PASS_THRESHOLD, TEST_SECTION_THRESHOLD, type LessonEvaluation } from "../grading";
+import { PASS_THRESHOLD, TEST_SECTION_THRESHOLD, type LessonEvaluation, scorePercent } from "../grading";
 import { StepFooter } from "./StepFooter";
 
 /* Kroki „treściowe” — wprowadzają nową rzecz. Ćwiczenia są w Exercises.tsx. */
@@ -229,53 +229,40 @@ export function SummaryView({
   const retryLabel = t("curriculum.player.retryMistakes", { n: mistakes.length });
   return (
     <div className="step step-summary">
-      <span className={passed ? "summary-mark" : "summary-mark pending"} aria-hidden="true">
-        <Icon name={passed ? "check" : "repeat"} size={26} />
-      </span>
-      <h2 className="summary-title">{passed ? step.title : t("curriculum.player.failTitle")}</h2>
-      <ScoreLine evaluation={evaluation} />
-      {!passed && (
-        <p className="summary-verdict" role="status">
-          {t(mistakes.length ? "curriculum.player.failHint" : "curriculum.player.failRestart")}
-        </p>
+      {passed ? (
+        <>
+          <ResultSign title={step.title} evaluation={evaluation} href={nextHref ?? moduleHref} label={t(nextHref ? "curriculum.nextLesson" : "curriculum.player.backToModule")} />
+          {reviewStatus && core.length > 0 && <div className="summary-review">{reviewStatus}</div>}
+        </>
+      ) : (
+        <>
+          <h2 className="summary-title">{t("curriculum.player.failTitle")}</h2>
+          <ScoreLine evaluation={evaluation} />
+          <p className="summary-verdict" role="status">
+            {t(mistakes.length ? "curriculum.player.failHint" : "curriculum.player.failRestart")}
+          </p>
+        </>
       )}
 
       <div className="summary-actions">
-        {passed ? (
-          <>
-            {nextHref && (
-              <Link className="btn btn-lg" to={nextHref}>
-                {t("curriculum.nextLesson")}
-              </Link>
-            )}
-            {mistakes.length > 0 && (
-              <button type="button" className="btn-ghost" onClick={onRetry}>
-                {retryLabel}
-              </button>
-            )}
-          </>
-        ) : mistakes.length > 0 ? (
-          <button type="button" className="btn btn-lg" onClick={onRetry}>
+        {mistakes.length > 0 && (
+          <button type="button" className={passed ? "btn-ghost" : "btn btn-lg"} onClick={onRetry}>
             {retryLabel}
           </button>
-        ) : (
-          <button type="button" className="btn btn-lg" onClick={onRestart}>
+        )}
+        {!passed && (
+          <button type="button" className={mistakes.length ? "btn-ghost" : "btn btn-lg"} onClick={onRestart}>
             {t("curriculum.player.restart")}
           </button>
         )}
-        {!passed && mistakes.length > 0 && (
-          <button type="button" className="btn-ghost" onClick={onRestart}>
-            {t("curriculum.player.restart")}
-          </button>
+        {(!passed || nextHref) && (
+          <Link className="text-link" to={moduleHref}>
+            {t("curriculum.player.backToModule")}
+          </Link>
         )}
-        <Link className="btn-ghost" to={moduleHref}>
-          {t("curriculum.player.backToModule")}
-        </Link>
       </div>
 
-      {passed && practice}
-
-      {step.canDo && step.canDo.length > 0 && (
+      {passed && step.canDo && step.canDo.length > 0 && (
         <section className="summary-can-do">
           <h3 className="step-label">{t("curriculum.canDo")}</h3>
           <ul>
@@ -291,7 +278,7 @@ export function SummaryView({
 
       <div className="summary-grid">
         <section>
-          <h3 className="step-label">{t("curriculum.player.recap")}</h3>
+          <h3 className="step-label">{t(passed ? "curriculum.player.recap" : "curriculum.player.")}</h3>
           <ul className="summary-recap">
             {step.recap.map((item, index) => (
               <li key={index}>
@@ -311,7 +298,7 @@ export function SummaryView({
                 </li>
               ))}
             </ul>
-            <div className="meta summary-review">{passed ? reviewStatus : t("curriculum.player.reviewAfterPass")}</div>
+            {!passed && <p className="meta">{t("curriculum.player.reviewAfterPass")}</p>}
           </section>
         )}
       </div>
@@ -328,7 +315,33 @@ export function SummaryView({
           </ul>
         </details>
       )}
+      {passed && practice}
     </div>
+  );
+}
+
+/** Szyld zaliczonej lekcji albo testu: pieczątka z wynikiem i jedyny główny przycisk — co dalej. */
+export function ResultSign({ title, verdict, evaluation, href, label }: { verdict?: string; title: string; evaluation: LessonEvaluation; href: string; label: string }) {
+  const t = useT();
+  return (
+    <section className="sign summary-sign">
+      <span className="summary-stamp" aria-hidden="true">
+        {evaluation.total ? `${scorePercent(evaluation)}%` : <Icon name="check" size={40} />}
+      </span>
+      <div>
+        <h2>{title}</h2>
+        {evaluation.total > 0 && (
+          <p>
+            {verdict && <span className="test-verdict pass">{verdict}. </span>}
+            {t("curriculum.player.summaryScore", { correct: evaluation.correct, total: evaluation.total })}
+            <span className="sr-only">, {scorePercent(evaluation)}%</span>
+          </p>
+        )}
+      </div>
+      <Link className="btn btn-lg" to={href}>
+        {label}
+      </Link>
+    </section>
   );
 }
 

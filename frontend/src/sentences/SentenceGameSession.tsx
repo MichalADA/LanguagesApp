@@ -87,11 +87,11 @@ function Session({ mode }: { mode: SentenceMode }) {
 
   if (loading) return <p role="status">{t("sentences.loading")}</p>;
   if (error) return <section className="panel panel-pad stack"><p role="alert">{t("sentences.loadError")}</p><button className="btn" onClick={() => setRetry(value => value + 1)}>{t("sentences.retry")}</button></section>;
-  if (phase === "menu") return <section className="panel panel-pad stack">
+  if (phase === "menu") return <section className="game-menu">
     <PoolPicker value={selection} onChange={setSelection} poolSize={counts[level]} sentenceCounts={counts} />
     <p>{t("sentences.sessionLength", { n: SENTENCE_SESSION_SIZE })}</p>
     {counts[level] < SENTENCE_SESSION_SIZE && <p role="status">{t("sentences.notEnough")}</p>}
-    <button className="btn" disabled={counts[level] < SENTENCE_SESSION_SIZE} onClick={start}>{t("sentences.start")}</button>
+    <button className="btn btn-lg" disabled={counts[level] < SENTENCE_SESSION_SIZE} onClick={start}>{t("sentences.start")}</button>
   </section>;
   if (phase === "result") return <section className="panel panel-pad stack" aria-label={t("sentences.result")}>
     <h2>{t("sentences.result")}</h2>

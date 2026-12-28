@@ -80,11 +80,11 @@ export function QuickGame({ mode }: { mode: QuickGameId }) {
   };
   const next = () => { if (index + 1 >= questions.length) finish(); else setIndex((value) => value + 1); };
 
-  if (phase === "menu") return <section className="panel panel-pad stack">
+  if (phase === "menu") return <section className="game-menu">
     <PoolPicker value={selection} onChange={(value) => { setSelection(value); setEmpty(false); }} poolSize={pool.length} />
     {mode === "odd-one-out" && <p className="stat-note">{t("quick.oddHint")}</p>}
     {(empty || error) && <p role="alert" className="form-message">{t(error ? "quick.loadError" : "quick.empty")}</p>}
-    <button className="btn" disabled={loading || !progress.ready || pool.length === 0} onClick={start}>{t("common.start")}</button>
+    <button className="btn btn-lg" disabled={loading || !progress.ready || pool.length === 0} onClick={start}>{t("common.start")}</button>
   </section>;
   const attempts = counts.correct + counts.wrong;
   const accuracy = attempts ? Math.round(counts.correct / attempts * 100) : 0;

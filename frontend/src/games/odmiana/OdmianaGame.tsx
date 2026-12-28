@@ -274,8 +274,8 @@ export function OdmianaGame() {
     return (
       <div className="stack" style={{ gap: 24 }}>
         <div className="stack" style={{ gap: 10 }}>
-          <span className="eyebrow">{t("odmiana.stepLevel")}</span>
-          <div className="grid grid-3">
+          <h2>{t("odmiana.stepLevel")}</h2>
+          <div className="pool-list">
             {LEVELS.map((id) => (
               <button
                 key={id}
@@ -283,7 +283,7 @@ export function OdmianaGame() {
                 className={level === id ? "tile on" : "tile"}
                 onClick={() => setLevel(id)}
               >
-                <span style={{ fontSize: 17, fontWeight: 600 }}>{t(`odmiana.level.${id}`)}</span>
+                <span className="tile-name">{t(`odmiana.level.${id}`)}</span>
                 <span className="tile-note">{t(`odmiana.levelNote.${id}`)}</span>
               </button>
             ))}
@@ -325,7 +325,7 @@ export function OdmianaGame() {
         </div>
 
         <div className="row" style={{ gap: 16 }}>
-          <button type="button" className="btn" onClick={start} disabled={pool.length === 0}>
+          <button type="button" className="btn btn-lg" onClick={start} disabled={pool.length === 0}>
             {t("common.start")}
           </button>
           <span className="stat-note">
@@ -333,7 +333,9 @@ export function OdmianaGame() {
           </span>
         </div>
 
-        <div className="grid grid-3 rules">
+        <details className="pool-more">
+          <summary>{t("pool.rulesTitle")}</summary>
+        <div className="rules">
           <Rule title={t("odmiana.rules.recall")}>{t("odmiana.rules.recallNote")}</Rule>
           <Rule title={t("odmiana.rules.memory")}>{t("odmiana.rules.memoryNote")}</Rule>
           <Rule title={t("odmiana.rules.diacritics")}>
@@ -342,6 +344,7 @@ export function OdmianaGame() {
               : t("odmiana.rules.diacriticsOff")}
           </Rule>
         </div>
+        </details>
       </div>
     );
   }
