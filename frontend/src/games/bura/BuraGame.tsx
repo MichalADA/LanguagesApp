@@ -237,7 +237,7 @@ export function BuraGame() {
 
   const multiplier = multiplierFor(streak);
   const timeColor =
-    timeLeft > 0.5 ? "var(--accent-hover)" : timeLeft > 0.22 ? "var(--warn)" : "var(--bad)";
+    timeLeft > 0.5 ? "var(--burgundy-line)" : timeLeft > 0.22 ? "var(--warn)" : "var(--bad)";
   const verdictText =
     verdict === "hit"
       ? t("game.correct")

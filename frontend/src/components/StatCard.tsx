@@ -85,7 +85,7 @@ export function ProgressRing({
               cx={size / 2}
               cy={size / 2}
               r={r}
-              stroke="var(--burgundy-primary)"
+              stroke="var(--burgundy-line)"
               strokeDasharray={`${l * c} ${c}`}
               strokeDashoffset={-m * c}
             />

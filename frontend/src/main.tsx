@@ -10,6 +10,7 @@ import { ProgressProvider } from "@/progress/ProgressProvider";
 import { AuthProvider } from "@/auth/AuthContext";
 import { CurriculumProvider } from "@/curriculum/CurriculumProvider";
 import { XpProvider } from "@/xp/XpProvider";
+import { initTheme } from "@/theme";
 import { initUnlockAll } from "@/dev/unlockAll";
 import { UnlockAllBadge } from "@/dev/UnlockAllBadge";
 // Kroje z paczki aplikacji (bez Google Fonts); przeglądarka pobiera tylko potrzebne zestawy znaków.
@@ -23,6 +24,7 @@ import "@fontsource/alegreya/500-italic.css";
 import "./styles.css";
 
 initUnlockAll();
+initTheme();
 
 /**
  * Kolejność providerów jest znacząca: słownik i postęp zależą od aktywnego kursu.

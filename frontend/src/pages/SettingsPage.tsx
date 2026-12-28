@@ -4,12 +4,14 @@ import { useProgress } from "@/progress/ProgressProvider";
 import { useVocabulary } from "@/vocabulary/VocabularyProvider";
 import { useI18n, UI_LOCALES } from "@/i18n";
 import type { UiLocale } from "@/i18n/types";
+import { readTheme, setTheme, THEME_CHOICES } from "@/theme";
 import { GoalPicker } from "@/xp/DailyGoal";
 
 export function SettingsPage() {
   const { t, locale, setLocale } = useI18n();
   const { state, updateSettings, reset, storageKey } = useProgress();
   const { entries, datasetUrl } = useVocabulary();
+  const [theme, setThemeChoice] = useState(readTheme);
   const [confirming, setConfirming] = useState(false);
   const s = state.settings;
 
@@ -43,6 +45,24 @@ export function SettingsPage() {
                 onClick={() => setLocale(l.id as UiLocale)}
               >
                 {l.label}
+              </button>
+            ))}
+          </div>
+        </Row>
+        <Row label={t("settings.theme")} value={t("settings.themeNote")}>
+          <div className="row" style={{ gap: 8 }}>
+            {THEME_CHOICES.map((choice) => (
+              <button
+                key={choice}
+                type="button"
+                className={theme === choice ? "chip on" : "chip"}
+                aria-pressed={theme === choice}
+                onClick={() => {
+                  setTheme(choice);
+                  setThemeChoice(choice);
+                }}
+              >
+                {t(`settings.themes.${choice}`)}
               </button>
             ))}
           </div>

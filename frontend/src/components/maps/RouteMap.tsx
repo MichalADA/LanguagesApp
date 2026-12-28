@@ -41,7 +41,7 @@ export function RouteMap({ route, stopIndex, legProgress, labels }: Props) {
         <polyline
           points={travelled}
           fill="none"
-          stroke="var(--accent-hover)"
+          stroke="var(--burgundy-line)"
           strokeWidth="2.5"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -56,8 +56,8 @@ export function RouteMap({ route, stopIndex, legProgress, labels }: Props) {
                 cx={s.x}
                 cy={s.y}
                 r={here ? 5.5 : 4}
-                fill={here ? "var(--accent-hover)" : done ? "var(--gold)" : "var(--bg)"}
-                stroke={here ? "var(--accent-hover)" : done ? "var(--gold)" : "var(--line-2)"}
+                fill={here ? "var(--burgundy-line)" : done ? "var(--gold)" : "var(--bg)"}
+                stroke={here ? "var(--burgundy-line)" : done ? "var(--gold)" : "var(--line-2)"}
                 strokeWidth="2"
               />
               {here && <circle cx={s.x} cy={s.y} r="10" className="routemap-ping" />}

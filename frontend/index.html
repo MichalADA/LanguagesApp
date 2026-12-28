@@ -8,6 +8,16 @@
       name="description"
       content="Lexodromia — nauka języków przez gry, powtórki i aktywne przypominanie."
     />
+    <script>
+      // Motyw przed pierwszym rysowaniem — ta sama reguła co w src/theme.ts.
+      (function () {
+        var theme = null;
+        try { theme = localStorage.getItem("lexodromia.theme"); } catch (e) {}
+        if (theme !== "light" && theme !== "dark") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = theme;
+        if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#17201d";
+      })();
+    </script>
     <title>Lexodromia</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>

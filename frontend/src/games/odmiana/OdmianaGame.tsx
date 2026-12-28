@@ -428,7 +428,7 @@ export function OdmianaGame() {
         <span
           style={{
             width: `${((asked + (outcome ? 1 : 0)) / total) * 100}%`,
-            background: "var(--accent)",
+            background: "var(--burgundy-line)",
             transition: "width .18s var(--ease)",
           }}
         />
