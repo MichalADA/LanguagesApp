@@ -24,6 +24,9 @@
     "stories:audio:check": "node scripts/stories-audio.mjs --check"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/corben": "^6.0.0",
+    "@fontsource/karla": "^6.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.26.2"

@@ -357,7 +357,7 @@ export function OdmianaGame() {
         <div className="panel result-card">
           <span className="eyebrow">{t("odmiana.result.title")}</span>
           <span className="result-score">{score}</span>
-          <span className="mono dim" style={{ fontSize: 14 }}>
+          <span className="mono dim" style={{ fontSize: 15 }}>
             {t("game.record", { n: record?.bestScore ?? score })}
           </span>
           <div className="grid odmiana-summary">
@@ -459,10 +459,9 @@ export function OdmianaGame() {
               <button
                 type="button"
                 className="btn"
-                style={{ padding: "10px 22px", fontSize: 14 }}
                 onClick={() => submitSingle(typed)}
               >
-                {t("game.check")} ⏎
+                {t("game.check")}
               </button>
               <button type="button" className="btn-ghost" onClick={() => submitSingle(null)}>
                 {t("odmiana.dontKnow")}
@@ -512,10 +511,9 @@ export function OdmianaGame() {
             <button
               type="button"
               className="btn"
-              style={{ padding: "10px 22px", fontSize: 14 }}
               onClick={submitFull}
             >
-              {t("game.check")} ⏎
+              {t("game.check")}
             </button>
           </div>
         )}
@@ -594,7 +592,7 @@ export function OdmianaGame() {
             {verb.note && <div className="note-teach">{verb.note}</div>}
 
             <button type="button" className="btn" style={{ marginTop: 4 }} onClick={advance}>
-              {t("odmiana.next")} ⏎
+              {t("odmiana.next")}
             </button>
           </div>
         )}

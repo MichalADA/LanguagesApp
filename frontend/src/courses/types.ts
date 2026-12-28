@@ -95,6 +95,8 @@ export interface Course {
   /** Nazwa języka źródłowego w językach interfejsu — do zdań typu „z polskiego". */
   sourceName: Record<UiLocale, string>;
   targetName: Record<UiLocale, string>;
+  /** Język źródłowy w tym samym zdaniu: „Napisz po polsku”. */
+  sourceNameIn: Record<UiLocale, string>;
   flag: string;
   writingSystem: WritingSystem;
   /** Znaki dokładane paskiem pod polem odpowiedzi. */

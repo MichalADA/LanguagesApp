@@ -34,3 +34,17 @@ export interface VocabularyEntry {
 export const VOCABULARY_SUPPLEMENT_TAG = "uzupełnienie";
 
 export type ContentStatus = "generated" | "reviewed" | "verified";
+
+/** Nazwa grupy słów (temat, „rzeczowniki”) w języku interfejsu; tag bez tłumaczenia pokazujemy tak, jak jest w danych. */
+export function tagLabel(t: (key: string) => string, tag: string): string {
+  const key = `pool.topics.${tag}`;
+  const label = t(key);
+  return label === key ? tag : label;
+}
+
+/** Część mowy pojedynczego słowa: „rzeczownik”. */
+export function partOfSpeechLabel(t: (key: string) => string, pos: string): string {
+  const key = `pool.pos.${pos}`;
+  const label = t(key);
+  return label === key ? pos : label;
+}

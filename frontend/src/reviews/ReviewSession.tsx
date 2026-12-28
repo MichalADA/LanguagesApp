@@ -33,7 +33,7 @@ export function ReviewSession() {
   return <Session key={course.id} />;
 }
 function Session() {
-  const { t } = useI18n(),
+  const { t, locale } = useI18n(),
     { apiRequest, status } = useAuth(),
     { course } = useCourse();
   const { entries, loading: vocabLoading, error: vocabError } = useVocabulary(),
@@ -280,7 +280,7 @@ function Session() {
               })}
             </p>
           )}
-          <p>{t("reviews.nextDue")}</p>
+          <p>{t(phase === "done" ? "reviews.nextDue" : "reviews.emptyText")}</p>
           {unavailable > 0 && (
             <p>{t("reviews.unavailable", { n: unavailable })}</p>
           )}
@@ -296,8 +296,13 @@ function Session() {
               </button>
             </div>
           )}
+          {phase === "empty" && (
+            <Link to="/kurs" className="btn">
+              {t("reviews.toCourse")}
+            </Link>
+          )}
           <button
-            className="btn"
+            className={phase === "empty" ? "btn-ghost" : "btn"}
             disabled={finishing || finishError}
             onClick={() => setRetry((n) => n + 1)}
           >
@@ -342,7 +347,7 @@ function Session() {
                 void submit();
               }}
             >
-              <span className="muted">{t(task.direction === "TARGET_TO_SOURCE" ? "reviews.answerSource" : "reviews.answerTarget")}</span>
+              <span className="muted">{task.direction === "TARGET_TO_SOURCE" ? t("reviews.answerSource", { language: course.sourceNameIn[locale] }) : t("reviews.answerTarget", { language: course.targetName[locale] })}</span>
               <AnswerInput
                 value={answer}
                 onChange={(value) => setAnswer(value.slice(0, 500))}

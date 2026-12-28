@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 
 interface StatCardProps {
   value: string | number;
@@ -15,6 +16,21 @@ export function StatCard({ value, label, note, tone = "default" }: StatCardProps
       <span className="stat-label">{label}</span>
       {note ? <span className="stat-note">{note}</span> : null}
     </div>
+  );
+}
+
+/** Zamiast rzędu zer: jedno zdanie, co tu będzie, i przycisk do pierwszej rundy. */
+export function EmptyStats({ title, text, cta, to }: { title: string; text: string; cta: string; to: string }) {
+  return (
+    <section className="sign">
+      <div>
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </div>
+      <Link className="btn" to={to}>
+        {cta}
+      </Link>
+    </section>
   );
 }
 

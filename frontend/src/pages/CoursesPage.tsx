@@ -40,7 +40,7 @@ export function CoursesPage() {
                   </div>
                 </div>
 
-                <p className="muted" style={{ fontSize: 14 }}>
+                <p className="muted" style={{ fontSize: 15 }}>
                   {t("course.learningFrom", {
                     source: c.sourceName[locale],
                     target: c.name[locale].toLocaleLowerCase(),

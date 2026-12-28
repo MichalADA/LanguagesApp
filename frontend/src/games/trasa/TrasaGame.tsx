@@ -1,3 +1,4 @@
+import { partOfSpeechLabel } from "@/vocabulary/types";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { CourseRoute } from "@/courses/types";
 import type { JourneyProgress, PoolSelection } from "@/progress/types";
@@ -279,7 +280,7 @@ export function TrasaGame() {
       </div>
 
       <div className="arena">
-        <span className="eyebrow">{entry?.partOfSpeech}</span>
+        <span className="eyebrow">{entry && partOfSpeechLabel(t, entry.partOfSpeech)}</span>
         <span className="prompt">{entry?.sourceText}</span>
 
         {!verdict ? (
@@ -295,10 +296,9 @@ export function TrasaGame() {
             <button
               type="button"
               className="btn"
-              style={{ padding: "10px 22px", fontSize: 14 }}
               onClick={submit}
             >
-              {t("game.check")} ⏎
+              {t("game.check")}
             </button>
             <span className="stat-note">
               {t("trasa.nextIn", { n: remaining, city: nextStop.name })}
@@ -313,7 +313,7 @@ export function TrasaGame() {
               {verdict === "miss" ? (typed ? t("game.wrong") : t("game.timeUp")) : t("game.correct")}
             </span>
             <span className="answer">{entry?.targetText}</span>
-            <span className="muted" style={{ fontSize: 14 }}>
+            <span className="muted" style={{ fontSize: 15 }}>
               {entry?.grammar}
             </span>
             <div className="example">
@@ -322,7 +322,7 @@ export function TrasaGame() {
             </div>
             {entry?.falseFriendNote && <div className="note-warn">⚠ {entry.falseFriendNote}</div>}
             <button type="button" className="btn" onClick={() => drawNext(pool)}>
-              {t("trasa.keepGoing")} ⏎
+              {t("trasa.keepGoing")}
             </button>
           </div>
         )}

@@ -125,7 +125,7 @@ async function setup({
   failSave = false,
   failLoad = false,
 } = {}) {
-  const course = { id: "pl-hr", name: { pl: "Chorwacki", en: "Croatian" } };
+  const course = { id: "pl-hr", name: { pl: "Chorwacki", en: "Croatian" }, targetName: { pl: "chorwacku", en: "Croatian" }, sourceNameIn: { pl: "polsku", en: "Polish" } };
   const submitted = [],
     finished = [],
     awarded = [];

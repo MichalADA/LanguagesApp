@@ -4,10 +4,11 @@ import { useVocabulary } from "@/vocabulary/VocabularyProvider";
 import { useProgress } from "@/progress/ProgressProvider";
 import { useCourse } from "@/courses/CourseProvider";
 import { isLearned, masteryOf, statFor, summarize } from "@/progress/service";
-import { StatCard, ProgressBar } from "@/components/StatCard";
+import { EmptyStats, StatCard, ProgressBar } from "@/components/StatCard";
 import { GAMES } from "@/games/registry";
 import { currentStreak, formatRelative } from "@/utils/date";
 import { useT } from "@/i18n";
+import { tagLabel } from "@/vocabulary/types";
 import { useAuth } from "@/auth/useAuth";
 import { fetchUserStatistics } from "@/statistics/statisticsApi";
 import type { UserStatistics } from "@/statistics/statisticsApi";
@@ -88,7 +89,8 @@ export function StatsPage() {
           </section>
         )}
 
-        {accountStatistics && (
+        {accountStatistics && accountStatistics.totalAnswers === 0 && <p className="muted">{t("stats.emptyAccount")}</p>}
+        {accountStatistics && accountStatistics.totalAnswers > 0 && (
           <section className="stat-grid">
             <StatCard value={accountStatistics.totalAnswers} label={t("stats.attempts")} />
             <StatCard value={accountStatistics.correctAnswers} label={t("stats.correct")} />
@@ -98,6 +100,17 @@ export function StatsPage() {
             <StatCard value={accountStatistics.totalSessions} label={t("stats.sessions")} />
           </section>
         )}
+      </div>
+    );
+  }
+
+  if (current.totalAttempts === 0) {
+    return (
+      <div className="page">
+        <header className="page-head">
+          <h1>{t("stats.title")}</h1>
+        </header>
+        <EmptyStats title={t("stats.emptyTitle")} text={t("stats.emptyText")} cta={t("progress.emptyCta")} to="/gry/bura" />
       </div>
     );
   }
@@ -145,7 +158,7 @@ export function StatsPage() {
         <div className="list">
           {byPos.map((r) => (
             <div key={r.pos} className="list-row">
-              <span className="muted">{r.pos}</span>
+              <span className="muted">{tagLabel(t, r.pos)}</span>
               <span className="mono" style={{ fontSize: 15 }}>
                 {r.learned} / {r.count}
               </span>

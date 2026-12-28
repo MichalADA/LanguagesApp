@@ -3,7 +3,7 @@ import { useVocabulary } from "@/vocabulary/VocabularyProvider";
 import { useProgress } from "@/progress/ProgressProvider";
 import { useCourse } from "@/courses/CourseProvider";
 import { isLearned, needsReview, statFor, summarize } from "@/progress/service";
-import { ProgressBar } from "@/components/StatCard";
+import { EmptyStats, ProgressBar } from "@/components/StatCard";
 import { currentStreak, todayKey } from "@/utils/date";
 import { useT } from "@/i18n";
 import { entriesForLevel, LEARNING_LEVELS } from "@/config/learningLevels";
@@ -54,6 +54,17 @@ export function ProgressPage() {
 
   const streak = currentStreak(current.activeDays);
 
+  if (summary.seen === 0) {
+    return (
+      <div className="page">
+        <header className="page-head">
+          <h1>{t("progress.title")}</h1>
+        </header>
+        <EmptyStats title={t("progress.emptyTitle")} text={t("progress.emptyText")} cta={t("progress.emptyCta")} to="/gry/bura" />
+      </div>
+    );
+  }
+
   return (
     <div className="page">
       <header className="page-head">
@@ -75,7 +86,7 @@ export function ProgressPage() {
         <div className="surface progress-activity">
           <div className="section-head">
             <h2>{t("progress.activity")}</h2>
-            <span className="streak-pill">{t("progress.streakDays", { n: streak })}</span>
+            {streak > 0 && <span className="streak-pill">{t("progress.streakDays", { n: streak })}</span>}
           </div>
           <ActivityGrid days={current.activeDays} />
           <span className="meta">{t("progress.activityNote")}</span>

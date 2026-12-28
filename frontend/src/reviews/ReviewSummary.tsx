@@ -38,9 +38,11 @@ export function ReviewSummary({ details = false }: { details?: boolean }) {
           <span className="eyebrow">{t("reviews.due")}</span>
           <h2>{error === key ? "—" : (stats?.due ?? "…")}</h2>
         </div>
-        <Link className="btn" to="/powtorki">
-          {t("reviews.start")}
-        </Link>
+        {stats?.due !== 0 && (
+          <Link className="btn" to="/powtorki">
+            {t("reviews.start")}
+          </Link>
+        )}
       </div>
       {error === key && (
         <div role="alert">
@@ -50,7 +52,7 @@ export function ReviewSummary({ details = false }: { details?: boolean }) {
           </button>
         </div>
       )}
-      {details && stats && error !== key && (
+      {details && stats && error !== key && (stats.accuracy7 !== null || stats.accuracy30 !== null) && (
         <>
           <p>
             {t("reviews.accuracy7")}:{" "}

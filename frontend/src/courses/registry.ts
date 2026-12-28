@@ -17,6 +17,7 @@ export const COURSE_PL_HR: Course = {
   nativeName: "Hrvatski",
   sourceName: { pl: "polskiego", en: "Polish" },
   targetName: { pl: "chorwacku", en: "Croatian" },
+  sourceNameIn: { pl: "polsku", en: "Polish" },
   flag: "🇭🇷",
   writingSystem: "latin",
   specialCharacters: ["č", "ć", "đ", "š", "ž"],

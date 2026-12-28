@@ -1,3 +1,4 @@
+import { partOfSpeechLabel } from "@/vocabulary/types";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { PoolSelection } from "@/progress/types";
@@ -200,7 +201,7 @@ export function BuraGame() {
           <span className="muted" style={{ fontSize: 16 }}>
             {t("game.bestStreak", { n: bestStreak })} · {t("game.mistakes", { n: mistakes.length })}
           </span>
-          <span className="mono dim" style={{ fontSize: 14 }}>
+          <span className="mono dim" style={{ fontSize: 15 }}>
             {t("game.record", { n: record?.bestScore ?? score })}
           </span>
           <div className="row" style={{ marginTop: 16, gap: 10, justifyContent: "center" }}>
@@ -279,7 +280,7 @@ export function BuraGame() {
       </div>
 
       <div className="arena">
-        <span className="eyebrow">{entry?.partOfSpeech}</span>
+        <span className="eyebrow">{entry && partOfSpeechLabel(t, entry.partOfSpeech)}</span>
         <span className="prompt">{entry?.sourceText}</span>
 
         {!verdict ? (
@@ -296,10 +297,9 @@ export function BuraGame() {
               <button
                 type="button"
                 className="btn"
-                style={{ padding: "10px 22px", fontSize: 14 }}
                 onClick={() => judge(typed)}
               >
-                {t("game.check")} ⏎
+                {t("game.check")}
               </button>
               <button
                 type="button"
@@ -324,7 +324,7 @@ export function BuraGame() {
               {verdictText}
             </span>
             <span className="answer">{entry?.targetText}</span>
-            <span className="muted" style={{ fontSize: 14 }}>
+            <span className="muted" style={{ fontSize: 15 }}>
               {entry?.grammar}
             </span>
             <div className="example">
@@ -333,7 +333,7 @@ export function BuraGame() {
             </div>
             {entry?.falseFriendNote && <div className="note-warn">⚠ {entry.falseFriendNote}</div>}
             <button type="button" className="btn" style={{ marginTop: 4 }} onClick={next}>
-              {t("game.next")} ⏎
+              {t("game.next")}
             </button>
           </div>
         )}

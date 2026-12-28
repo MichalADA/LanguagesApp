@@ -3,7 +3,7 @@ import { useCourse } from "@/courses/CourseProvider";
 import { useVocabulary } from "@/vocabulary/VocabularyProvider";
 import { useT } from "@/i18n";
 import { LEARNING_LEVELS, levelForLegacyBlock } from "@/config/learningLevels";
-import { VOCABULARY_SUPPLEMENT_TAG } from "@/vocabulary/types";
+import { tagLabel, VOCABULARY_SUPPLEMENT_TAG } from "@/vocabulary/types";
 import type { LearningLevelId } from "@/config/learningLevels";
 
 function sameSource(a: PoolSource, b: PoolSource): boolean {
@@ -64,13 +64,6 @@ export function PoolPicker({ value, onChange, poolSize, maxTopics = 14, sentence
     ...(supplementSize > 0 ? [{ source: { kind: "supplement" } as PoolSource, label: t("pool.supplement"), note: t("pool.supplementNote", { n: supplementSize }) }] : []),
   ];
   const picked = more.find((item) => sameSource(value.source, item.source));
-  // Tag bez tłumaczenia (nowy temat w danych kursu) pokazujemy tak, jak jest zapisany.
-  const topicLabel = (topic: string) => {
-    const key = `pool.topics.${topic}`;
-    const label = t(key);
-    return label === key ? topic : label;
-  };
-
   return (
     <div className="pool-picker">
       <h2>{t("pool.step1")}</h2>
@@ -84,14 +77,14 @@ export function PoolPicker({ value, onChange, poolSize, maxTopics = 14, sentence
         <div className="pool-list">{more.map((item) => row(item.source.kind, item === picked, item.label, item.note, set(item.source)))}</div>
       </details>
       <details className="pool-more">
-        <summary>{value.topic ? `${t("pool.step2")}: ${topicLabel(value.topic)}` : t("pool.step2")}</summary>
+        <summary>{value.topic ? `${t("pool.step2")}: ${tagLabel(t, value.topic)}` : t("pool.step2")}</summary>
         <div className="pool-topics">
           <button type="button" className={value.topic === null ? "chip on" : "chip"} aria-pressed={value.topic === null} onClick={() => onChange({ ...value, topic: null })}>
             {t("pool.noFilter")}
           </button>
           {topics.filter((topic) => topic !== VOCABULARY_SUPPLEMENT_TAG).slice(0, maxTopics).map((topic) => (
             <button key={topic} type="button" className={value.topic === topic ? "chip on" : "chip"} aria-pressed={value.topic === topic} onClick={() => onChange({ ...value, topic })}>
-              {topicLabel(topic)}
+              {tagLabel(t, topic)}
             </button>
           ))}
         </div>

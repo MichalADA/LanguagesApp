@@ -12,6 +12,14 @@ import { CurriculumProvider } from "@/curriculum/CurriculumProvider";
 import { XpProvider } from "@/xp/XpProvider";
 import { initUnlockAll } from "@/dev/unlockAll";
 import { UnlockAllBadge } from "@/dev/UnlockAllBadge";
+// Kroje z paczki aplikacji (bez Google Fonts); przeglądarka pobiera tylko potrzebne zestawy znaków.
+import "@fontsource/corben/700.css";
+import "@fontsource/karla/400.css";
+import "@fontsource/karla/500.css";
+import "@fontsource/karla/700.css";
+import "@fontsource/alegreya/500.css";
+import "@fontsource/alegreya/700.css";
+import "@fontsource/alegreya/500-italic.css";
 import "./styles.css";
 
 initUnlockAll();

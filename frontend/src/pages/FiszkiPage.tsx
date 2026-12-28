@@ -168,14 +168,14 @@ export function FiszkiPage() {
             </div>
           </section>
 
-          <section className="stat-grid">
+          {summary && <section className="stat-grid">
             <StatCard value={newToday} label={t("flashcards.stat.newToday")} note={t("flashcards.stat.newTodayNote")} />
             <StatCard value={reviewDisplay} label={t("flashcards.stat.review")} note={t("flashcards.stat.reviewNote")} />
-            <StatCard tone="gold" value={masteredDisplay} label={t("flashcards.stat.mastered")} note={t("flashcards.stat.masteredNote")} />
-            <StatCard value={learningDisplay} label={t("flashcards.stat.learning")} note={t("flashcards.stat.learningNote")} />
+            {masteredDisplay > 0 && <StatCard tone="gold" value={masteredDisplay} label={t("flashcards.stat.mastered")} note={t("flashcards.stat.masteredNote")} />}
+            {learningDisplay > 0 && <StatCard value={learningDisplay} label={t("flashcards.stat.learning")} note={t("flashcards.stat.learningNote")} />}
             <StatCard value={untouched} label={t("flashcards.stat.remaining")} note={t("flashcards.stat.remainingNote", { total: deckSize || "…" })} />
-            <StatCard value={`${summary?.accuracy ?? 0}%`} label={t("flashcards.stat.accuracy")} note={t("flashcards.stat.accuracyNote", { n: summary?.attempts ?? 0 })} />
-          </section>
+            {summary.attempts > 0 && <StatCard value={`${summary.accuracy}%`} label={t("flashcards.stat.accuracy")} note={t("flashcards.stat.accuracyNote", { n: summary.attempts })} />}
+          </section>}
         </>
       )}
     </div>
