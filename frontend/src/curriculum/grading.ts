@@ -130,6 +130,10 @@ export function evaluateLesson(steps: readonly LessonStep[], results: Readonly<R
   return { mode, score, firstTry, correct, total, passed, mistakes, unanswered, sections, weakSections };
 }
 
+/** Wynik w procentach zapisywany przy ukończeniu — według tej samej miary, która decyduje o zaliczeniu. */
+export const scorePercent = (evaluation: LessonEvaluation): number =>
+  Math.round(100 * (evaluation.mode === "test" ? evaluation.firstTry : evaluation.score));
+
 /** Wynik ponownej próby w rundzie błędów → ile błędów z pierwszego podejścia poprawiono. */
 export function applyRetry(first: StepResult, retry: { correct: number; total: number }): StepResult {
   const open = first.total - first.correct - (first.fixed ?? 0);

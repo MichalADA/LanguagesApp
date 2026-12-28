@@ -4,7 +4,8 @@ import { useCourse } from "@/courses/CourseProvider";
 import { useXp } from "@/xp/XpProvider";
 import { lessonXp } from "@/xp/goals";
 import { deriveLevel, type LevelView } from "./progress";
-import { fetchCompletedLessons, fetchCourseOutline, fetchLessonContent, saveCompletedLessons } from "./repository";
+import { fetchCompletedLessons, fetchCourseOutline, fetchLessonContent, saveLessonCompletion, saveMarkedLessons, type ProgressScope } from "./repository";
+import { flushLessonSessions } from "./sessionSync";
 import { enrollmentRefs, pendingLessonVocabulary, queueLessonVocabulary, syncLessonVocabulary } from "./srs";
 import type { CefrLevelId, CourseOutline, LessonVocabularyItem } from "./types";
 
@@ -25,8 +26,8 @@ interface CurriculumContextValue {
   completed: ReadonlySet<string>;
   /** Widok poziomu z wyliczonymi statusami; null, gdy poziom nie ma treści. */
   levelView: (levelId: CefrLevelId) => LevelView | null;
-  /** Ukończenie lekcji: zapis postępu i (dla słów obowiązkowych) nowe karty FSRS. */
-  completeLesson: (lessonId: string, vocabulary?: LessonVocabularyItem[]) => void;
+  /** Ukończenie lekcji: zapis postępu (z wynikiem w %) i (dla słów obowiązkowych) nowe karty FSRS. */
+  completeLesson: (lessonId: string, vocabulary?: LessonVocabularyItem[], score?: number) => void;
   /** Wynik testu poziomującego: lekcje zaliczone „z góry” — bez XP i bez dopisywania słów do powtórek. */
   markCompleted: (lessonIds: readonly string[]) => void;
   reviewSync: ReviewSyncState;
@@ -56,13 +57,24 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
   const [failed, setFailed] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
 
+  const scope = useMemo<ProgressScope>(
+    () => ({ owner, courseId: course.id, request: authenticated ? apiRequest : undefined }),
+    [owner, course.id, authenticated, apiRequest],
+  );
+
   useEffect(() => {
+    // Dopóki nie wiadomo, czyj to postęp, nie pokazujemy danych gościa.
+    if (authStatus === "loading") return;
     let alive = true;
     setFailed(null);
-    Promise.all([fetchCourseOutline(course.id), fetchCompletedLessons(owner, course.id)])
+    fetchCourseOutline(course.id)
+      // Kurs bez treści (outline = null) nie ma też postępu do pobrania.
+      .then(async (outline) => [outline, outline ? await fetchCompletedLessons(scope) : []] as const)
       .then(([outline, stored]) => {
         if (!alive) return;
-        setData({ key, outline, completed: stored ?? (outline ? seedFrom(outline) : []) });
+        const completed = stored ?? (outline ? seedFrom(outline) : []);
+        // Ukończeń tylko przybywa: lekcja zaliczona w trakcie odświeżania nie może zniknąć z widoku.
+        setData((prev) => ({ key, outline, completed: prev?.key === key ? [...new Set([...completed, ...prev.completed])] : completed }));
       })
       .catch(() => {
         if (alive) setFailed(key);
@@ -70,7 +82,21 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [course.id, owner, key, attempt]);
+  }, [course.id, scope, key, attempt, authStatus]);
+
+  // Konto: po wczytaniu i po powrocie sieci dosyłamy kolejki i pobieramy postęp z innych urządzeń.
+  useEffect(() => {
+    const { request } = scope;
+    if (!request) return;
+    const flushSessions = () => void flushLessonSessions({ owner: scope.owner, courseId: scope.courseId, request });
+    const online = () => {
+      setAttempt((n) => n + 1);
+      flushSessions();
+    };
+    flushSessions();
+    window.addEventListener("online", online);
+    return () => window.removeEventListener("online", online);
+  }, [scope]);
 
   const current = data?.key === key ? data : null;
   const completed = useMemo(() => new Set(current?.completed ?? []), [current]);
@@ -110,7 +136,7 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
   }, [syncReviews, authenticated]);
 
   const completeLesson = useCallback(
-    (lessonId: string, vocabulary?: LessonVocabularyItem[]) => {
+    (lessonId: string, vocabulary?: LessonVocabularyItem[], score?: number) => {
       // Najpierw zapis lokalny (przetrwa odświeżenie i brak sieci), potem wysyłka do FSRS.
       if (vocabulary && enrollmentRefs(vocabulary).length) {
         queueLessonVocabulary(owner, course.id, lessonId, vocabulary);
@@ -119,28 +145,20 @@ export function CurriculumProvider({ children }: { children: ReactNode }) {
       // XP za zaliczenie — tylko pierwsze (reguła „raz na lekcję” w backendzie i w księdze gościa).
       const kind = current?.outline?.levels.flatMap((l) => l.modules.flatMap((m) => m.lessons)).find((l) => l.id === lessonId)?.kind;
       void award({ courseId: course.id, source: "lesson", sourceId: lessonId, xp: lessonXp(kind) }).catch(() => undefined);
-      setData((prev) => {
-        if (!prev || prev.key !== key || prev.completed.includes(lessonId)) return prev;
-        const next = [...prev.completed, lessonId];
-        void saveCompletedLessons(owner, course.id, next);
-        return { ...prev, completed: next };
-      });
+      void saveLessonCompletion(scope, lessonId, score);
+      setData((prev) => (!prev || prev.key !== key || prev.completed.includes(lessonId) ? prev : { ...prev, completed: [...prev.completed, lessonId] }));
     },
-    [key, owner, course.id, syncReviews, award, current],
+    [key, owner, course.id, scope, syncReviews, award, current],
   );
 
   const markCompleted = useCallback(
     (lessonIds: readonly string[]) => {
-      setData((prev) => {
-        if (!prev || prev.key !== key) return prev;
-        const missing = lessonIds.filter((id) => !prev.completed.includes(id));
-        if (!missing.length) return prev;
-        const next = [...prev.completed, ...missing];
-        void saveCompletedLessons(owner, course.id, next);
-        return { ...prev, completed: next };
-      });
+      const missing = lessonIds.filter((id) => !completed.has(id));
+      if (!current || !missing.length) return;
+      void saveMarkedLessons(scope, missing);
+      setData((prev) => (!prev || prev.key !== key ? prev : { ...prev, completed: [...new Set([...prev.completed, ...missing])] }));
     },
-    [key, owner, course.id],
+    [key, scope, current, completed],
   );
 
   const value = useMemo<CurriculumContextValue>(

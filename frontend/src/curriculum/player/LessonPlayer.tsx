@@ -3,8 +3,8 @@ import { useT } from "@/i18n";
 import { SpokenText } from "@/components/AudioButton";
 import { LESSON_STAGES, TEST_SECTIONS, type LessonContent, type LessonStep } from "../types";
 import { coursePaths } from "../components/format";
-import { applyRetry, evaluateLesson, type StepResult } from "../grading";
-import { clearLessonSession, restoreLessonSession, saveLessonSession } from "../session";
+import { applyRetry, evaluateLesson, scorePercent, type StepResult } from "../grading";
+import { clearLessonSession, restoreLessonSession, saveLessonSession, type SavedLessonSession } from "../session";
 import {
   ExerciseDialog,
   ExerciseFillGap,
@@ -30,7 +30,9 @@ interface Props {
   /** Lekcja była już zaliczona — zapis z jej podsumowania nie jest wznawiany. */
   alreadyCompleted?: boolean;
   /** Wywoływane raz, gdy lekcja zostanie zaliczona (kryteria: curriculum/grading.ts). */
-  onComplete: () => void;
+  onComplete: (scorePercent: number) => void;
+  /** Zmiana zapisu wznawiania (nowy stan albo wyczyszczenie) — dla synchronizacji z kontem. */
+  onSessionChange?: (change: SavedLessonSession | { cleared: number }) => void;
   /** Stan zapisu słów w powtórkach FSRS — pokazywany w podsumowaniu. */
   reviewStatus?: ReactNode;
   /** Podpowiedź, co dalej poćwiczyć (słuchanie, gramatyka) — na ekranie zaliczonej lekcji. */
@@ -61,7 +63,7 @@ function initialState(storageKey: string, content: LessonContent, alreadyComplet
  * kryteriów; błędne odpowiedzi można przećwiczyć w osobnej rundzie.
  * Tryb testu (content.mode === "test") liczy wynik osobno dla każdej sekcji.
  */
-export function LessonPlayer({ content, header, nextHref, moduleHref, storageKey, alreadyCompleted = false, onComplete, reviewStatus, practice }: Props) {
+export function LessonPlayer({ content, header, nextHref, moduleHref, storageKey, alreadyCompleted = false, onComplete, onSessionChange, reviewStatus, practice }: Props) {
   const t = useT();
   const [initial] = useState(() => initialState(storageKey, content, alreadyCompleted));
   const [index, setIndex] = useState(initial.index);
@@ -82,15 +84,20 @@ export function LessonPlayer({ content, header, nextHref, moduleHref, storageKey
   useEffect(() => {
     if (atSummary && evaluation.passed && !completed.current) {
       completed.current = true;
-      onComplete();
+      onComplete(scorePercent(evaluation));
     }
-  }, [atSummary, evaluation.passed, onComplete]);
+  }, [atSummary, evaluation, onComplete]);
 
   // Zapis postępu po każdym kroku. Zaliczona lekcja nie zostawia zapisu — kolejne otwarcie zaczyna od nowa.
   useEffect(() => {
-    if (atSummary && evaluation.passed) clearLessonSession(storageKey);
-    else saveLessonSession(storageKey, content.steps, index, results);
-  }, [storageKey, content.steps, index, results, atSummary, evaluation.passed]);
+    if (atSummary && evaluation.passed) {
+      const cleared = clearLessonSession(storageKey);
+      if (cleared !== null) onSessionChange?.({ cleared });
+      return;
+    }
+    const saved = saveLessonSession(storageKey, content.steps, index, results);
+    if (saved) onSessionChange?.(saved);
+  }, [storageKey, content.steps, index, results, atSummary, evaluation.passed, onSessionChange]);
 
   useEffect(() => {
     window.scrollTo({ top: 0 });
@@ -122,7 +129,8 @@ export function LessonPlayer({ content, header, nextHref, moduleHref, storageKey
   };
 
   const restart = () => {
-    clearLessonSession(storageKey);
+    const cleared = clearLessonSession(storageKey);
+    if (cleared !== null) onSessionChange?.({ cleared });
     setRetry(null);
     setResumed(null);
     setResults({});

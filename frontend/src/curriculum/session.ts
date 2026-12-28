@@ -11,6 +11,8 @@ import type { LessonStep } from "./types";
  * - wznawiamy najpóźniej na pierwszym ćwiczeniu bez wyniku — nie da się „przeskoczyć”
  *   do podsumowania, omijając zadania,
  * - nieczytelny zapis = start od początku.
+ *
+ * Dla zalogowanych ten zapis jest synchronizowany z kontem — zob. sessionSync.ts.
  */
 
 const SESSION_KEY = "lexodromia.curriculum.session.v1";
@@ -21,6 +23,7 @@ export interface SavedLessonSession {
   signature: string;
   stepId: string;
   results: Record<string, StepResult>;
+  /** Ostatnia czynność ucznia w lekcji (samo otwarcie lekcji go nie zmienia). */
   savedAt: number;
 }
 
@@ -40,6 +43,39 @@ export function lessonSignature(steps: readonly LessonStep[]): string {
   let hash = 5381;
   for (let i = 0; i < text.length; i++) hash = ((hash << 5) + hash + text.charCodeAt(i)) >>> 0;
   return `${steps.length}-${hash.toString(36)}`;
+}
+
+/** Najnowszy czas zapisu znany z konta — kolejne zapisy muszą być późniejsze, nawet gdy zegar się spóźnia. */
+const floors = new Map<string, number>();
+export function raiseSessionFloor(key: string, savedAt: number): void {
+  floors.set(key, Math.max(floors.get(key) ?? 0, savedAt));
+}
+
+export function readSavedSession(key: string): SavedLessonSession | null {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "null") as SavedLessonSession | null;
+    return saved?.v === 1 && typeof saved.stepId === "string" && typeof saved.savedAt === "number" ? saved : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeSavedSession(key: string, value: SavedLessonSession): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Brak storage — lekcja działa, tylko bez wznawiania.
+  }
+}
+
+const nextSavedAt = (key: string, previous = 0) => Math.max(Date.now(), previous + 1, (floors.get(key) ?? 0) + 1);
+
+function sameResults(a: Record<string, StepResult>, b: Record<string, StepResult>): boolean {
+  const ids = Object.keys(a ?? {});
+  return (
+    ids.length === Object.keys(b ?? {}).length &&
+    ids.every((id) => b[id] && a[id].correct === b[id].correct && a[id].total === b[id].total && (a[id].fixed ?? 0) === (b[id].fixed ?? 0))
+  );
 }
 
 /** Zwraca null, gdy nie ma czego wznawiać (brak zapisu, zapis pusty albo nieczytelny). */
@@ -70,21 +106,31 @@ export function restoreLessonSession(key: string, steps: readonly LessonStep[]):
   return { index, results, changed, finished };
 }
 
-export function saveLessonSession(key: string, steps: readonly LessonStep[], index: number, results: Record<string, StepResult>): void {
+/** Zapisuje stan lekcji; zwraca nowy zapis albo null, gdy nic się nie zmieniło (np. samo otwarcie lekcji). */
+export function saveLessonSession(key: string, steps: readonly LessonStep[], index: number, results: Record<string, StepResult>): SavedLessonSession | null {
   const step = steps[index];
-  if (!step) return;
-  const value: SavedLessonSession = { v: 1, signature: lessonSignature(steps), stepId: step.id, results, savedAt: Date.now() };
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-    // Brak storage — lekcja działa, tylko bez wznawiania.
+  if (!step) return null;
+  // Początek bez odpowiedzi — nie ma czego wznawiać.
+  if (index === 0 && !Object.keys(results).length) {
+    clearLessonSession(key);
+    return null;
   }
+  const signature = lessonSignature(steps);
+  const previous = readSavedSession(key);
+  if (previous && previous.signature === signature && previous.stepId === step.id && sameResults(previous.results, results)) return null;
+  const value: SavedLessonSession = { v: 1, signature, stepId: step.id, results, savedAt: nextSavedAt(key, previous?.savedAt) };
+  writeSavedSession(key, value);
+  return value;
 }
 
-export function clearLessonSession(key: string): void {
+/** Usuwa zapis; zwraca czas wyczyszczenia albo null, gdy nie było czego usuwać. */
+export function clearLessonSession(key: string): number | null {
   try {
+    if (localStorage.getItem(key) === null) return null;
+    const at = nextSavedAt(key, readSavedSession(key)?.savedAt);
     localStorage.removeItem(key);
+    return at;
   } catch {
-    /* noop */
+    return null;
   }
 }

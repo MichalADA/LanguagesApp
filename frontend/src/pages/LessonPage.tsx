@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Icon } from "@/components/Icon";
 import { useT } from "@/i18n";
@@ -10,7 +10,8 @@ import { LessonProgress } from "@/curriculum/player/LessonProgress";
 import { nextLessonId } from "@/curriculum/progress";
 import { fetchLessonContent } from "@/curriculum/repository";
 import { enrollmentRefs } from "@/curriculum/srs";
-import { sessionKey } from "@/curriculum/session";
+import { sessionKey, type SavedLessonSession } from "@/curriculum/session";
+import { flushLessonSessions, prepareLessonSession, queueLessonSession, type SessionScope } from "@/curriculum/sessionSync";
 import { useAuth } from "@/auth/useAuth";
 import { useCourse } from "@/courses/CourseProvider";
 import type { LessonContent } from "@/curriculum/types";
@@ -37,16 +38,65 @@ export function LessonPage() {
   const view = level ? levelView(level.id) : null;
   const moduleView = view?.modules.find((item) => item.lessons.some((row) => row.lesson.id === lessonId));
   const row = moduleView?.lessons.find((item) => item.lesson.id === lessonId);
-  const { user } = useAuth();
+  const { user, status: authStatus, apiRequest } = useAuth();
   const { course } = useCourse();
   const vocabulary = content?.id === lessonId ? content.data?.vocabulary : undefined;
   // Ukończenie = zaliczenie lekcji (curriculum/grading.ts). Słowa obowiązkowe trafiają do FSRS (srs.ts).
-  const onComplete = useCallback(() => {
-    completeLesson(lessonId, vocabulary);
-  }, [completeLesson, lessonId, vocabulary]);
+  const onComplete = useCallback(
+    (score?: number) => completeLesson(lessonId, vocabulary, score),
+    [completeLesson, lessonId, vocabulary],
+  );
+  const owner = user?.id ?? "guest";
+  const storageKey = sessionKey(owner, course.id, lessonId);
+  // Konto: stan wznawiania z innych urządzeń wczytujemy przed otwarciem lekcji. Gość: tylko lokalnie.
+  const sync = useMemo<SessionScope | null>(
+    () => (authStatus === "authenticated" ? { owner, courseId: course.id, request: apiRequest } : null),
+    [authStatus, owner, course.id, apiRequest],
+  );
+  const steps = content?.id === lessonId ? content.data?.steps : undefined;
+  const [prepared, setPrepared] = useState<string | null>(null);
+  useEffect(() => {
+    if (!sync || !steps) return;
+    let alive = true;
+    void prepareLessonSession(sync, lessonId, steps[0]?.id).then(() => {
+      if (!alive) return;
+      setPrepared(storageKey);
+      void flushLessonSessions(sync);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [sync, steps, lessonId, storageKey]);
+
+  const timer = useRef<number>();
+  const onSessionChange = useCallback(
+    (change: SavedLessonSession | { cleared: number }) => {
+      if (!sync) return;
+      queueLessonSession(sync, lessonId, change);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => void flushLessonSessions(sync), 1500);
+    },
+    [sync, lessonId],
+  );
+  // Wyjście z lekcji albo schowanie karty: nie czekamy na opóźnienie, żeby drugie urządzenie miało świeży stan.
+  useEffect(() => {
+    if (!sync) return;
+    const flushNow = () => {
+      window.clearTimeout(timer.current);
+      void flushLessonSessions(sync);
+    };
+    const onHide = () => {
+      if (document.visibilityState === "hidden") flushNow();
+    };
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      flushNow();
+    };
+  }, [sync]);
   const enrolled = vocabulary ? enrollmentRefs(vocabulary).length : 0;
 
-  if (status !== "ready" || !content || content.id !== lessonId) {
+  if (status !== "ready" || !content || content.id !== lessonId || (sync && steps && prepared !== storageKey)) {
     return (
       <div className="lesson-shell">
         <main className="lesson-stage">
@@ -110,7 +160,7 @@ export function LessonPage() {
           <p className="muted">{t("curriculum.player.pendingText")}</p>
           <div className="summary-actions">
             {!done && (
-              <button type="button" className="btn btn-lg" onClick={onComplete}>
+              <button type="button" className="btn btn-lg" onClick={() => onComplete()}>
                 {t("curriculum.player.markDone")}
               </button>
             )}
@@ -137,9 +187,10 @@ export function LessonPage() {
       header={header}
       nextHref={next ? coursePaths.lesson(next) : null}
       moduleHref={moduleHref}
-      storageKey={sessionKey(user?.id ?? "guest", course.id, lessonId)}
+      storageKey={storageKey}
       alreadyCompleted={row.status === "completed"}
       onComplete={onComplete}
+      onSessionChange={onSessionChange}
       reviewStatus={reviewStatus}
       practice={course.id === "pl-hr" ? (
         <PracticeSuggestions

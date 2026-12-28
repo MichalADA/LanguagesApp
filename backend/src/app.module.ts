@@ -15,6 +15,7 @@ import { FlashcardsModule } from './flashcards/flashcards.module';
 import { StatisticsModule } from './statistics/statistics.module';
 import { HealthModule } from './health/health.module';
 import { StoriesModule } from './stories/stories.module';
+import { CurriculumModule } from './curriculum/curriculum.module';
 import { XpModule } from './xp/xp.module';
 import { validateEnvironment } from './config/environment';
 
@@ -37,6 +38,7 @@ import { validateEnvironment } from './config/environment';
     ReviewsModule,
     StoriesModule,
     XpModule,
+    CurriculumModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })

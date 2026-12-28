@@ -19,6 +19,10 @@ NestJS + Prisma + PostgreSQL. JWT auth (access + refresh), Swagger at `/api/docs
 | POST   | `/me/learning/sessions`                         | JWT  | Start a session for a course     |
 | POST   | `/me/learning/sessions/:id/answers`             | JWT  | Record one answer                |
 | POST   | `/me/learning/sessions/:id/finish`              | JWT  | Finalize + roll into progress    |
+| GET    | `/me/curriculum?course=`                       | JWT  | Completed course lessons         |
+| POST   | `/me/curriculum/lessons/:lessonId/complete`     | JWT  | Record a passed lesson (idempotent by `eventId`) |
+| POST   | `/me/curriculum/merge`                          | JWT  | Add lessons completed elsewhere (union) |
+| GET/PUT | `/me/curriculum/lessons/:lessonId/session`     | JWT  | Unfinished lesson state (older writes are ignored) |
 | GET    | `/languages`                                    | —    | List supported languages         |
 | GET    | `/courses`                                      | —    | List courses                     |
 | GET    | `/courses/:slug`                                | —    | One course                       |

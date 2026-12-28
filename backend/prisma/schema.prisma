@@ -37,6 +37,9 @@ model User {
   storyMissions     StoryMissionCompletion[]
   xpEvents          XpEvent[]
   xpSettings        XpSettings?
+  lessonCompletions LessonCompletion[]
+  lessonEvents      LessonCompletionEvent[]
+  lessonResumes     LessonResume[]
 
   @@index([email])
 }
@@ -84,6 +87,8 @@ model Course {
   storyProgress     StoryProgress[]
   storyMissions     StoryMissionCompletion[]
   xpEvents          XpEvent[]
+  lessonCompletions LessonCompletion[]
+  lessonResumes     LessonResume[]
 
   @@unique([sourceLanguageId, targetLanguageId])
   @@index([sourceLanguageId])
@@ -374,4 +379,51 @@ model XpEvent {
   @@unique([userId, eventId])
   @@index([userId, day])
   @@index([userId, source, sourceId])
+}
+
+/// One row per completed course lesson. Lesson content (and the ids) is frontend data.
+model LessonCompletion {
+  id               String   @id @default(cuid())
+  userId           String
+  courseId         String
+  /// e.g. "a1-01-02"
+  lessonId         String
+  firstCompletedAt DateTime @default(now())
+  /// Best score in percent (0–100); null when no scored attempt was recorded (placement test, merged local progress).
+  bestScore        Int?
+  /// Passed attempts recorded on the account; 0 = marked as completed without an attempt.
+  attempts         Int      @default(0)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId, lessonId])
+}
+
+/// Idempotency keys of recorded completions: a retried request never counts another attempt.
+model LessonCompletionEvent {
+  userId    String
+  eventId   String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, eventId])
+}
+
+/// Unfinished lesson (current step + results). `state` null = cleared (finished or restarted);
+/// the row stays, so an older state from another device cannot come back.
+model LessonResume {
+  id       String   @id @default(cuid())
+  userId   String
+  courseId String
+  lessonId String
+  state    Json?
+  /// When the learner last did something in the lesson; an older write never replaces a newer one.
+  savedAt  DateTime
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId, lessonId])
 }
