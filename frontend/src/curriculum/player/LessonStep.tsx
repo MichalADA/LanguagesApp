@@ -278,7 +278,7 @@ export function SummaryView({
 
       <div className="summary-grid">
         <section>
-          <h3 className="step-label">{t(passed ? "curriculum.player.recap" : "curriculum.player.")}</h3>
+          <h3 className="step-label">{t(passed ? "curriculum.player.recap" : "curriculum.player.goals")}</h3>
           <ul className="summary-recap">
             {step.recap.map((item, index) => (
               <li key={index}>
